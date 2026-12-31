@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài 9 - Lịch sử 12: Bản Đồ Số Chính Trị Đông Nam Á &amp; Bảo Vệ Tổ Quốc Từ Sau 4/1975</title>
+
+    <!-- Google Fonts: Be Vietnam Pro & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            cream: '#F7F2E7',
+                            forest: '#123B2F',
+                            gold: '#C9A86A',
+                            brick: '#A63A2F',
+                            darkgreen: '#0b261e',
+                            lightcream: '#fdfbf7',
+                        },
+                        fontFamily: {
+                            sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', 'sans-serif'],
+                            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F7F2E7;
+            color: #123B2F;
+            font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-serif {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        /* Khung bản đồ SVG nội bộ: không dùng tile ngoài, không dùng Leaflet CDN */
+        #map-stage {
+            position: relative;
+            width: 100%;
+            height: clamp(490px, 72vh, 760px);
+            min-height: 490px;
+            background: radial-gradient(circle at 50% 45%, #b6e3f4 0%, #92d0ea 62%, #7cc1df 100%);
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+            cursor: grab;
+        }
+        #map-stage.is-dragging { cursor: grabbing; }
+        #map-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        #map-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 20;
+        }
+        .map-country {
+            transition: fill 0.25s ease, fill-opacity 0.25s ease, stroke 0.2s ease;
+        }
+        .map-country.sea-clickable { cursor: pointer; }
+        .map-country.sea-clickable:hover { filter: brightness(1.06); }
+
+        .right-detail-panel {
+            height: clamp(490px, 72vh, 760px);
+            min-height: 490px;
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: translate(-50%, -50%) scale(0.95); box-shadow: 0 0 0 0 rgba(166, 58, 47, 0.75); }
+            70% { transform: translate(-50%, -50%) scale(1.1); box-shadow: 0 0 0 14px rgba(166, 58, 47, 0); }
+            100% { transform: translate(-50%, -50%) scale(0.95); box-shadow: 0 0 0 0 rgba(166, 58, 47, 0); }
+        }
+        .stt-pin {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #F7F2E7;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+            cursor: pointer;
+            pointer-events: auto;
+            transition: transform 0.15s ease;
+        }
+        .stt-pin:hover { z-index: 950 !important; transform: translate(-50%, -50%) scale(1.12); }
+        .stt-pin.stt-active { animation: pulse-ring 1.8s infinite; z-index: 900 !important; }
+
+        .stt-tooltip {
+            position: absolute;
+            display: none;
+            z-index: 999;
+            pointer-events: none;
+            background: rgba(11, 38, 30, 0.96);
+            color: #F7F2E7;
+            border: 1px solid #C9A86A;
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 11px;
+            line-height: 1.35;
+            max-width: 260px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            transform: translate(-50%, -120%);
+        }
+
+        @keyframes dash-flow {
+            to { stroke-dashoffset: -40; }
+        }
+        .tactical-line-animated {
+            animation: dash-flow 1.1s linear infinite;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1ebd9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #C9A86A; border-radius: 3px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #123B2F; }
+
+        @media (max-width: 1023px) {
+            .right-detail-panel {
+                height: auto;
+                min-height: 520px;
+                max-height: 760px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-cream text-forest antialiased selection:bg-gold selection:text-white">
+
+    <!-- A. MỞ ĐẦU / HERO BAR -->
+    <header class="bg-darkgreen text-cream border-b-4 border-gold py-5 px-4 md:px-8 xl:px-10 shadow-lg">
+        <div class="max-w-[1680px] mx-auto flex flex-wrap justify-between items-center gap-4">
+            <div>
+                <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
+                    <span class="px-3 py-1 rounded-full bg-gold text-darkgreen text-xs font-extrabold uppercase tracking-wider">Lịch sử 12 • Kết nối tri thức</span>
+                    <span class="text-gold text-xs font-semibold uppercase tracking-widest">Bài 9 • Bản đồ số tương tác</span>
+                </div>
+                <h1 class="text-2xl md:text-3xl xl:text-4xl font-bold font-serif text-cream tracking-tight">
+                    Bài 9 - Cuộc đấu tranh bảo vệ Tổ quốc từ sau tháng 4/1975 đến nay
+                </h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="#map-workspace" class="px-4 py-2.5 rounded-lg bg-gold text-darkgreen font-bold text-sm hover:bg-gold/90 transition shadow-md">Bắt đầu trên bản đồ số</a>
+                <a href="#legal-sea-section" class="px-3.5 py-2.5 rounded-lg border border-gold/50 text-cream font-semibold text-sm hover:bg-forest transition">Mốc pháp lý Biển Đông</a>
+                <a href="#lessons-section" class="px-3.5 py-2.5 rounded-lg border border-gold/50 text-cream font-semibold text-sm hover:bg-forest transition">Ý nghĩa &amp; Bài học lịch sử</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- B. BỐI CẢNH LỊCH SỬ & SỐ LIỆU TRỌNG ĐIỂM -->
+    <section class="max-w-[1680px] mx-auto px-4 md:px-8 xl:px-10 pt-6 pb-4 space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
+            <div class="bg-lightcream p-4 lg:p-5 rounded-xl border-2 border-gold/40 shadow-sm flex items-start gap-4">
+                <div class="w-10 h-10 shrink-0 rounded-lg bg-forest text-gold font-serif font-bold text-lg flex items-center justify-center">01</div>
+                <div>
+                    <h2 class="font-serif font-bold text-forest text-base mb-1">Bối cảnh trong nước</h2>
+                    <p class="text-sm text-forest/90 leading-relaxed">Đất nước thống nhất, hoàn thành thống nhất về mặt Nhà nước, đi lên chủ nghĩa xã hội nhưng hậu quả chiến tranh rất nặng nề.</p>
+                </div>
+            </div>
+            <div class="bg-lightcream p-4 lg:p-5 rounded-xl border-2 border-gold/40 shadow-sm flex items-start gap-4">
+                <div class="w-10 h-10 shrink-0 rounded-lg bg-forest text-gold font-serif font-bold text-lg flex items-center justify-center">02</div>
+                <div>
+                    <h2 class="font-serif font-bold text-forest text-base mb-1">Quan hệ đối ngoại khu vực</h2>
+                    <p class="text-sm text-forest/90 leading-relaxed">Bị Mỹ bao vây, cấm vận; quan hệ Việt Nam – Trung Quốc – Cam-pu-chia xuất hiện nhiều vấn đề phức tạp.</p>
+                </div>
+            </div>
+            <div class="bg-lightcream p-4 lg:p-5 rounded-xl border-2 border-gold/40 shadow-sm flex items-start gap-4">
+                <div class="w-10 h-10 shrink-0 rounded-lg bg-forest text-gold font-serif font-bold text-lg flex items-center justify-center">03</div>
+                <div>
+                    <h2 class="font-serif font-bold text-forest text-base mb-1">Bối cảnh thế giới</h2>
+                    <p class="text-sm text-forest/90 leading-relaxed">Thế giới: xu thế hòa hoãn Đông – Tây xuất hiện từ đầu những năm 70 thế kỷ XX nhưng bất ổn, xung đột vẫn diễn ra nhiều nơi.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="stats-counter-bar" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-darkgreen text-cream p-4 lg:p-5 rounded-xl border-2 border-gold shadow-md">
+            <div onclick="selectEventBySTT(6, true)" class="cursor-pointer p-3 rounded-lg bg-forest/60 border border-gold/30 hover:border-gold transition flex items-center justify-between gap-2">
+                <div>
+                    <div class="text-xs font-bold uppercase text-gold tracking-wider">Ba Chúc, An Giang (4/1978)</div>
+                    <div class="text-2xl xl:text-3xl font-serif font-extrabold text-cream mt-0.5"><span class="stat-counter" data-target="3157" data-format="dot">3.157</span> <span class="text-sm font-sans font-semibold text-gold">dân thường</span></div>
+                    <div class="text-[11px] text-cream/80 mt-0.5">Bị quân Pol Pot thảm sát (18–30/4/1978)</div>
+                </div>
+                <span class="text-xs font-bold bg-brick text-white px-2 py-1 rounded shrink-0">STT 6</span>
+            </div>
+            <div onclick="selectEventBySTT(7, true)" class="cursor-pointer p-3 rounded-lg bg-forest/60 border border-gold/30 hover:border-gold transition flex items-center justify-between gap-2">
+                <div>
+                    <div class="text-xs font-bold uppercase text-gold tracking-wider">Mặt trận Tây Ninh (22/12/1978)</div>
+                    <div class="text-2xl xl:text-3xl font-serif font-extrabold text-cream mt-0.5"><span class="stat-counter" data-target="19" data-format="raw">19</span> <span class="text-sm font-sans font-semibold text-gold">sư đoàn</span></div>
+                    <div class="text-[11px] text-cream/80 mt-0.5">Quân Pol Pot huy động tấn công quy mô lớn</div>
+                </div>
+                <span class="text-xs font-bold bg-forest text-gold border border-gold/50 px-2 py-1 rounded shrink-0">STT 7</span>
+            </div>
+            <div onclick="selectEventBySTT(9, true)" class="cursor-pointer p-3 rounded-lg bg-forest/60 border border-gold/30 hover:border-gold transition flex items-center justify-between gap-2">
+                <div>
+                    <div class="text-xs font-bold uppercase text-gold tracking-wider">Biên giới phía Bắc (17/2/1979)</div>
+                    <div class="text-2xl xl:text-3xl font-serif font-extrabold text-cream mt-0.5">&gt; <span class="stat-counter" data-target="1000" data-format="dot">1.000</span> <span class="text-sm font-sans font-semibold text-gold">km</span></div>
+                    <div class="text-[11px] text-cream/80 mt-0.5">Tuyến biên giới từ Phong Thổ đến Móng Cái</div>
+                </div>
+                <span class="text-xs font-bold bg-forest text-gold border border-gold/50 px-2 py-1 rounded shrink-0">STT 9</span>
+            </div>
+            <div onclick="selectEventBySTT(13, true)" class="cursor-pointer p-3 rounded-lg bg-forest/60 border border-gold/30 hover:border-gold transition flex items-center justify-between gap-2">
+                <div>
+                    <div class="text-xs font-bold uppercase text-gold tracking-wider">Gạc Ma, Trường Sa (14/3/1988)</div>
+                    <div class="text-2xl xl:text-3xl font-serif font-extrabold text-cream mt-0.5"><span class="stat-counter" data-target="64" data-format="raw">64</span> <span class="text-sm font-sans font-semibold text-gold">chiến sĩ</span></div>
+                    <div class="text-[11px] text-cream/80 mt-0.5">Hy sinh tạo thành “Vòng tròn bất tử”</div>
+                </div>
+                <span class="text-xs font-bold bg-brick text-white px-2 py-1 rounded shrink-0">STT 13</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- C. TRUNG TÂM BẢN ĐỒ SỐ ĐÔNG NAM Á & MÔ PHỎNG CHIẾN SỰ -->
+    <main id="map-workspace" class="max-w-[1680px] mx-auto px-4 md:px-8 xl:px-10 py-4">
+        <!-- THANH ĐIỀU KHIỂN TRUNG TÂM -->
+        <div class="bg-lightcream border-2 border-gold/50 rounded-xl p-3.5 mb-4 shadow-sm flex flex-wrap justify-between items-center gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="setASEANPoliticalMode(true)" id="mode-asean-btn" class="px-3.5 py-2 rounded-lg text-xs md:text-sm font-bold bg-forest text-gold border-2 border-forest shadow transition">
+                    🌏 Bản đồ chính trị Đông Nam Á
+                </button>
+                <button onclick="focusVietnamBattleMode(1)" id="mode-vn-btn" class="px-3.5 py-2 rounded-lg text-xs md:text-sm font-bold bg-white text-forest border-2 border-forest/30 hover:border-forest transition">
+                    ★ Phóng to Việt Nam (Nền trắng &amp; Chiến sự)
+                </button>
+                <span class="hidden sm:inline-block h-6 w-[2px] bg-gold/40 mx-1"></span>
+                <span class="text-xs font-bold uppercase tracking-wider text-forest/80">Lọc mặt trận:</span>
+                <button onclick="setFrontFilter('all')" id="filter-all" class="front-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-forest text-cream shadow">Tất cả</button>
+                <button onclick="setFrontFilter('southwest')" id="filter-southwest" class="front-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-forest border border-forest/30">Tây Nam</button>
+                <button onclick="setFrontFilter('north')" id="filter-north" class="front-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-forest border border-forest/30">Phía Bắc</button>
+                <button onclick="setFrontFilter('sea')" id="filter-sea" class="front-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-forest border border-forest/30">Biển Đông</button>
+            </div>
+
+            <div class="flex items-center gap-2.5 bg-cream px-3.5 py-1.5 rounded-lg border border-gold/40">
+                <span class="text-xs font-bold text-forest whitespace-nowrap">Timeline: <strong id="year-label" class="text-brick text-xs md:text-sm">1975 – 2012 (Tất cả)</strong></span>
+                <input type="range" id="year-slider" min="1975" max="2012" value="2012" step="1" oninput="onYearSliderChange(this.value)" class="w-28 md:w-36 accent-forest cursor-pointer">
+                <button onclick="resetYearSlider()" class="text-xs font-bold text-forest underline hover:text-brick whitespace-nowrap">Tất cả</button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 bg-darkgreen text-cream px-3.5 py-2 rounded-lg border border-gold">
+                <button id="sim-btn" onclick="toggleSimulation()" class="px-3.5 py-1.5 rounded bg-brick text-white font-bold text-xs hover:bg-brick/90 transition shadow flex items-center gap-1.5">
+                    ▶ Chạy Mô Phỏng Tuyến Tính (STT 1→14)
+                </button>
+                <button onclick="stepSimulation(-1)" title="Sự kiện trước" class="px-2.5 py-1.5 rounded bg-forest text-gold font-bold text-xs hover:bg-gold hover:text-darkgreen transition">◀</button>
+                <button onclick="stepSimulation(1)" title="Sự kiện tiếp theo" class="px-2.5 py-1.5 rounded bg-forest text-gold font-bold text-xs hover:bg-gold hover:text-darkgreen transition">▶</button>
+                <button onclick="stopSimulation()" class="px-2.5 py-1.5 rounded bg-cream/20 text-cream font-bold text-xs hover:bg-cream/30 transition">⏹ Dừng</button>
+                <button onclick="toggleArrowLabels()" id="toggle-arrow-label-btn" class="px-2.5 py-1.5 rounded bg-forest/80 border border-gold/40 text-gold font-bold text-[11px] hover:bg-gold hover:text-darkgreen transition">
+                    🏷️ Nhãn mũi tên: Bật
+                </button>
+                <button onclick="fitCurrentMapView(true)" title="Căn vừa khung bản đồ" class="px-2.5 py-1.5 rounded bg-gold/20 border border-gold/50 text-gold font-bold text-[11px] hover:bg-gold hover:text-darkgreen transition">
+                    🎯 Căn khung
+                </button>
+                <span id="sim-indicator" class="text-xs font-mono text-gold font-bold ml-1">Sẵn sàng</span>
+            </div>
+        </div>
+
+        <!-- KHUNG CHÍNH RESPONSIVE -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <!-- CỘT TRÁI: BẢN ĐỒ SỐ SVG THUẦN -->
+            <div class="lg:col-span-7 bg-lightcream rounded-2xl border-2 border-gold/50 shadow-md overflow-hidden relative">
+                <div id="map-stage">
+                    <svg id="map-svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                        <g id="svg-graticule"></g>
+                        <g id="svg-countries"></g>
+                        <g id="svg-arrows"></g>
+                    </svg>
+                    <div id="map-overlay"></div>
+                    <div id="map-tooltip" class="stt-tooltip"></div>
+
+                    <!-- Nút phóng to / thu nhỏ / căn khung -->
+                    <div class="absolute top-3 left-3 z-[40] flex flex-col bg-white/95 rounded-lg border border-forest/30 shadow-md overflow-hidden">
+                        <button onclick="zoomMapBy(0.75)" title="Phóng to" class="w-8 h-8 flex items-center justify-center text-forest font-extrabold text-lg hover:bg-cream border-b border-forest/20">+</button>
+                        <button onclick="zoomMapBy(1.33)" title="Thu nhỏ" class="w-8 h-8 flex items-center justify-center text-forest font-extrabold text-lg hover:bg-cream border-b border-forest/20">−</button>
+                        <button onclick="fitCurrentMapView(true)" title="Căn lại khung" class="w-8 h-8 flex items-center justify-center text-forest font-bold text-xs hover:bg-cream">◎</button>
+                    </div>
+                </div>
+
+                <!-- Banner chế độ -->
+                <div id="map-mode-banner" class="absolute top-3 left-14 right-3 z-[35] bg-darkgreen/90 text-cream px-3.5 py-2 rounded-lg border border-gold shadow-lg text-[11px] md:text-xs font-medium pointer-events-none leading-snug">
+                    💡 <strong>Chế độ Bản đồ Chính trị Đông Nam Á:</strong> Nhấn trực tiếp vào lãnh thổ <strong>Việt Nam (màu đỏ)</strong> để phóng to, chuyển nền Việt Nam sang màu trắng và mở 14 điểm chiến sự!
+                </div>
+
+                <!-- Nút ẩn/hiện chú giải -->
+                <button onclick="toggleLegendBox()" id="legend-toggle-btn" class="absolute bottom-3 left-3 z-[40] bg-darkgreen text-gold border border-gold px-2.5 py-1 rounded-lg text-[11px] font-bold shadow hover:bg-forest transition">
+                    📋 Ẩn chú giải
+                </button>
+
+                <!-- Bảng chú giải -->
+                <div id="map-legend-box" class="absolute bottom-11 left-3 z-[35] bg-cream/95 backdrop-blur-sm p-3 rounded-xl border-2 border-gold/60 shadow-lg text-xs space-y-1.5 max-w-[270px] sm:max-w-xs pointer-events-none">
+                    <div class="font-bold text-forest border-b border-gold/40 pb-1 flex justify-between items-center gap-2">
+                        <span class="text-[11px]">CHÚ GIẢI BẢN ĐỒ SỐ</span>
+                        <span id="legend-mode-tag" class="text-[10px] bg-forest text-gold px-2 py-0.5 rounded">Đông Nam Á</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-x-2.5 gap-y-1 text-[10.5px]">
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#dc2626] border border-black/40 inline-block shrink-0"></span><span>Việt Nam (Chế độ ĐNA)</span></div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-white border-2 border-[#123B2F] inline-block shrink-0"></span><span>Việt Nam (Phóng to)</span></div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#123B2F] text-white text-[8px] flex items-center justify-center font-bold shrink-0">1</span><span>Điểm sự kiện (STT)</span></div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#A63A2F] text-white text-[8px] flex items-center justify-center font-bold shrink-0">13</span><span>Hy sinh / tưởng niệm</span></div>
+                    </div>
+                    <div class="border-t border-gold/40 pt-1.5 space-y-1 text-[10.5px]">
+                        <div class="font-bold text-forest">Quy ước 3 màu mũi tên quân sự:</div>
+                        <div class="flex items-center gap-2"><span class="w-5 h-1 bg-[#1d4ed8] inline-block shrink-0"></span><span class="font-bold text-[#1d4ed8]">► TIẾN TỚI / DI CHUYỂN</span></div>
+                        <div class="flex items-center gap-2"><span class="w-5 h-1 bg-[#dc2626] inline-block shrink-0"></span><span class="font-bold text-[#dc2626]">► TẤN CÔNG (Xâm lấn)</span></div>
+                        <div class="flex items-center gap-2"><span class="w-5 h-0.5 border-b-2 border-dashed border-[#d97706] inline-block shrink-0"></span><span class="font-bold text-[#d97706]">► THÁO CHẠY / RÚT QUÂN</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CỘT PHẢI: KHUNG NỘI DUNG + SƠ ĐỒ TRỰC QUAN -->
+            <div class="lg:col-span-5 right-detail-panel bg-lightcream rounded-2xl border-2 border-gold/50 shadow-md p-4 md:p-5 flex flex-col justify-between">
+                <div>
+                    <div class="flex flex-wrap justify-between items-center gap-2 pb-2.5 border-b-2 border-gold/30 mb-2.5">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-gold bg-forest px-2.5 py-0.5 rounded">Bảng theo dõi trực tiếp</span>
+                            <h3 class="font-serif font-bold text-forest text-lg xl:text-xl mt-1">Diễn Biến &amp; Sơ Đồ Trực Quan</h3>
+                        </div>
+                        <span id="detail-stt-badge" class="px-2.5 py-1 rounded-lg bg-forest/10 text-forest font-bold text-xs border border-forest/20">Chế độ toàn cảnh ĐNA</span>
+                    </div>
+
+                    <div class="mb-2.5">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-forest/70 mb-1.5">Bấm số STT theo dòng thời gian tuyến tính (1 → 14):</div>
+                        <div id="stt-bar" class="grid grid-cols-7 gap-1"></div>
+                    </div>
+                </div>
+
+                <div id="event-panel-content" class="flex-grow overflow-y-auto custom-scrollbar pr-1.5 space-y-3"></div>
+
+                <div class="pt-2.5 border-t-2 border-gold/30 flex flex-wrap justify-between items-center gap-2 mt-2.5">
+                    <button onclick="stepSimulation(-1)" class="px-2.5 py-1.5 rounded-lg border border-forest/30 text-forest text-xs font-bold hover:bg-forest/10 transition">← Trước</button>
+                    <button onclick="acknowledgeEvent()" class="px-3.5 py-1.5 rounded-lg bg-forest text-gold text-xs font-bold hover:bg-forest/90 transition shadow">Đã hiểu (Xem toàn Việt Nam)</button>
+                    <button onclick="stepSimulation(1)" class="px-2.5 py-1.5 rounded-lg border border-forest/30 text-forest text-xs font-bold hover:bg-forest/10 transition">Tiếp theo →</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- GHI CHÚ 2 GIAI ĐOẠN BIÊN GIỚI TÂY NAM & TOÀN TUYẾN PHÍA BẮC -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-6">
+            <div class="bg-lightcream p-5 rounded-xl border-2 border-gold/40 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-bold uppercase px-2.5 py-1 rounded bg-forest text-gold">Mặt trận Biên giới Tây Nam</span>
+                    <span class="text-xs font-mono font-bold text-brick">Tháng 5/1975 – 7/1/1979</span>
+                </div>
+                <h4 class="font-serif font-bold text-lg text-forest mb-2">Hai giai đoạn chiến đấu bảo vệ biên giới Tây Nam</h4>
+                <ul class="space-y-2 text-sm text-forest/90">
+                    <li class="p-2.5 rounded-lg bg-cream border-l-4 border-forest">
+                        <strong>• Giai đoạn 1 (30/4/1977 – 5/1/1978):</strong> Quân Pol Pot tấn công dọc tuyến biên giới; Việt Nam vừa đánh trả bảo vệ biên giới vừa nỗ lực ngoại giao tìm giải pháp hòa bình.
+                    </li>
+                    <li class="p-2.5 rounded-lg bg-cream border-l-4 border-brick">
+                        <strong>• Giai đoạn 2 (6/1/1978 – 7/1/1979):</strong> Quân Pol Pot xâm lược toàn tuyến (huy động 19 sư đoàn bộ binh + pháo binh, xe tăng tấn công quy mô lớn vào Tây Ninh ngày 22/12/1978). Việt Nam thực hiện quyền tự vệ chính đáng, mở cuộc tổng phản công và theo yêu cầu của Mặt trận Đoàn kết dân tộc cứu nước Cam-pu-chia, quân tình nguyện Việt Nam cùng quân dân Cam-pu-chia đánh đổ chính quyền Pol Pot, giải phóng Phnom Penh ngày 7/1/1979.
+                    </li>
+                </ul>
+            </div>
+
+            <div class="bg-lightcream p-5 rounded-xl border-2 border-gold/40 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-bold uppercase px-2.5 py-1 rounded bg-forest text-gold">Mặt trận Biên giới Phía Bắc</span>
+                    <span class="text-xs font-mono font-bold text-brick">Giữa 1975 – Tháng 10/1989</span>
+                </div>
+                <h4 class="font-serif font-bold text-lg text-forest mb-2">Cuộc chiến đấu tại 6 tỉnh biên giới phía Bắc &amp; Mặt trận Vị Xuyên</h4>
+                <ul class="space-y-2 text-sm text-forest/90">
+                    <li class="p-2.5 rounded-lg bg-cream border-l-4 border-gold">
+                        <strong>• Toàn tuyến hơn 1.000 km (17/2 – 18/3/1979):</strong> Giữa 1975 quan hệ căng thẳng, Trung Quốc đơn phương chấm dứt viện trợ kinh tế, kỹ thuật, khiêu khích, xâm phạm biên giới, gây vấn đề người Hoa. Ngày 17/2/1979, hàng chục vạn quân Trung Quốc tiến công dọc tuyến biên giới dài hơn 1.000 km từ Móng Cái (Quảng Ninh) đến Phong Thổ (Lai Châu) qua 6 tỉnh: <strong>Lai Châu, Lào Cai, Hà Giang, Cao Bằng, Lạng Sơn, Quảng Ninh</strong>. Các trận quyết liệt ở Lạng Sơn, Cao Bằng, Lào Cai đã phá mục tiêu “đánh nhanh, thắng nhanh”. Ngày 5/3/1979 Trung Quốc tuyên bố rút quân, 6/3/1979 bắt đầu rút, 18/3/1979 cơ bản rút xong.
+                    </li>
+                    <li class="p-2.5 rounded-lg bg-cream border-l-4 border-brick">
+                        <strong>• Mặt trận Vị Xuyên, Hà Giang (1984 – 1989):</strong> Quân Trung Quốc tập trung tấn công Vị Xuyên từ ngày 28/4/1984; chiến sự kết thúc vào tháng 10/1989 (mốc kết thúc chiến tranh biên giới phía Bắc).
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <!-- D. TIMELINE BIỂN ĐÔNG – MỐC PHÁP LÝ (1977 – 2012) -->
+    <section id="legal-sea-section" class="max-w-[1680px] mx-auto px-4 md:px-8 xl:px-10 py-10 border-t-2 border-gold/30">
+        <div class="mb-6 flex flex-col lg:flex-row lg:justify-between lg:items-end gap-3">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-forest text-gold">Chủ quyền biển đảo Việt Nam</span>
+                <h2 class="text-2xl md:text-3xl font-serif font-bold text-forest mt-2">Timeline Biển Đông – Các Mốc Pháp Lý &amp; Thực Thi Chủ Quyền</h2>
+            </div>
+            <p class="text-sm text-forest/80 max-w-xl lg:text-right">
+                Bấm vào từng mốc năm (1977 – 2012) để xem văn bản pháp lý và hoạt động thực thi chủ quyền của Nhà nước Việt Nam đối với hai quần đảo Hoàng Sa và Trường Sa.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4 mb-6">
+            <button onclick="selectLegalMilestone(0)" id="legal-btn-0" class="legal-tab p-3.5 md:p-4 rounded-xl border-2 border-forest bg-forest text-cream text-left transition shadow">
+                <div class="text-xs text-gold font-mono font-bold">Mốc 01</div>
+                <div class="text-lg md:text-xl font-serif font-bold mt-1">12/5/1977</div>
+                <div class="text-xs opacity-90 mt-1">Tuyên bố về các vùng biển</div>
+            </button>
+            <button onclick="selectLegalMilestone(1)" id="legal-btn-1" class="legal-tab p-3.5 md:p-4 rounded-xl border-2 border-gold/40 bg-lightcream text-forest text-left hover:border-forest transition">
+                <div class="text-xs text-brick font-mono font-bold">Mốc 02</div>
+                <div class="text-lg md:text-xl font-serif font-bold mt-1">Năm 1982</div>
+                <div class="text-xs opacity-80 mt-1">Huyện đảo &amp; Ký UNCLOS</div>
+            </button>
+            <button onclick="selectLegalMilestone(2)" id="legal-btn-2" class="legal-tab p-3.5 md:p-4 rounded-xl border-2 border-gold/40 bg-lightcream text-forest text-left hover:border-forest transition">
+                <div class="text-xs text-brick font-mono font-bold">Mốc 03</div>
+                <div class="text-lg md:text-xl font-serif font-bold mt-1">Năm 1994</div>
+                <div class="text-xs opacity-80 mt-1">Phê chuẩn UNCLOS 1982</div>
+            </button>
+            <button onclick="selectLegalMilestone(3)" id="legal-btn-3" class="legal-tab p-3.5 md:p-4 rounded-xl border-2 border-gold/40 bg-lightcream text-forest text-left hover:border-forest transition">
+                <div class="text-xs text-brick font-mono font-bold">Mốc 04</div>
+                <div class="text-lg md:text-xl font-serif font-bold mt-1">Năm 2007</div>
+                <div class="text-xs opacity-80 mt-1">Đơn vị hành chính Trường Sa</div>
+            </button>
+            <button onclick="selectLegalMilestone(4)" id="legal-btn-4" class="legal-tab p-3.5 md:p-4 rounded-xl border-2 border-gold/40 bg-lightcream text-forest text-left hover:border-forest transition col-span-2 sm:col-span-1">
+                <div class="text-xs text-brick font-mono font-bold">Mốc 05</div>
+                <div class="text-lg md:text-xl font-serif font-bold mt-1">21/6/2012</div>
+                <div class="text-xs opacity-80 mt-1">Luật Biển Việt Nam</div>
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div id="legal-detail-card" class="lg:col-span-7 bg-lightcream p-5 md:p-6 rounded-xl border-2 border-gold shadow-sm"></div>
+            <div class="lg:col-span-5 bg-forest text-cream p-5 md:p-6 rounded-xl border-2 border-gold flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-gold">Thực thi &amp; Nguyên tắc nhất quán</span>
+                    <h3 class="text-xl font-serif font-bold mt-1 mb-3 text-cream">Biện Pháp Thực Thi Chủ Quyền Trên Biển Đông</h3>
+                    <p class="text-sm text-cream/90 leading-relaxed mb-4">Việt Nam thực thi chủ quyền bằng: <strong>bia chủ quyền, đèn biển, đưa dân ra đảo, triển lãm hiện vật, khảo sát</strong>.</p>
+                </div>
+                <div class="bg-darkgreen/80 p-4 rounded-lg border-l-4 border-gold text-xs leading-relaxed text-cream/95">
+                    <strong>Nguyên tắc:</strong> Kiên quyết, kiên trì đấu tranh bằng biện pháp phù hợp luật pháp quốc tế, lấy bảo vệ chủ quyền và giữ hòa bình, ổn định để đất nước phát triển làm mục tiêu cao nhất.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- E. Ý NGHĨA LỊCH SỬ & F. BÀI HỌC LỊCH SỬ -->
+    <section id="lessons-section" class="bg-lightcream border-y-2 border-gold/40 py-12 px-4 md:px-8 xl:px-10">
+        <div class="max-w-[1680px] mx-auto space-y-12">
+            <div>
+                <div class="mb-5">
+                    <span class="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-forest text-gold">Tổng kết giá trị</span>
+                    <h2 class="text-2xl md:text-3xl font-serif font-bold text-forest mt-2">Ý Nghĩa Lịch Sử (5 Ý Trọng Tâm)</h2>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="bg-cream p-5 rounded-xl border border-gold/50 shadow-sm"><div class="text-2xl font-serif font-bold text-gold mb-2">01</div><p class="text-sm font-medium text-forest leading-relaxed">Bảo vệ vững chắc Tổ quốc xã hội chủ nghĩa, bảo vệ cuộc sống của nhân dân.</p></div>
+                    <div class="bg-cream p-5 rounded-xl border border-gold/50 shadow-sm"><div class="text-2xl font-serif font-bold text-gold mb-2">02</div><p class="text-sm font-medium text-forest leading-relaxed">Khẳng định ý chí độc lập, tự chủ và tinh thần đại đoàn kết dân tộc, đoàn kết quốc tế trong sáng của nhân dân Việt Nam.</p></div>
+                    <div class="bg-cream p-5 rounded-xl border border-gold/50 shadow-sm"><div class="text-2xl font-serif font-bold text-gold mb-2">03</div><p class="text-sm font-medium text-forest leading-relaxed">Tạo điều kiện thuận lợi cho công cuộc xây dựng đất nước.</p></div>
+                    <div class="bg-cream p-5 rounded-xl border border-gold/50 shadow-sm"><div class="text-2xl font-serif font-bold text-gold mb-2">04</div><p class="text-sm font-medium text-forest leading-relaxed">Để lại những bài học kinh nghiệm quý giá cho sự nghiệp xây dựng và bảo vệ Tổ quốc trong tương lai.</p></div>
+                    <div class="bg-cream p-5 rounded-xl border border-gold/50 shadow-sm"><div class="text-2xl font-serif font-bold text-gold mb-2">05</div><p class="text-sm font-medium text-forest leading-relaxed">Góp phần bảo vệ hòa bình, ổn định ở khu vực châu Á và trên thế giới.</p></div>
+                </div>
+            </div>
+
+            <div>
+                <div class="mb-5">
+                    <span class="text-xs font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-forest text-gold">Từ năm 1945 đến nay</span>
+                    <h2 class="text-2xl md:text-3xl font-serif font-bold text-forest mt-2">Một Số Bài Học Lịch Sử Của Các Cuộc Kháng Chiến Bảo Vệ Tổ Quốc</h2>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <div class="bg-cream p-5 rounded-xl border-2 border-gold/50 flex flex-col justify-between shadow-sm">
+                        <div>
+                            <span class="text-xs font-bold uppercase px-2.5 py-1 rounded bg-forest text-gold">Bài học 01</span>
+                            <h3 class="font-serif font-bold text-lg text-forest mt-3 mb-2">Không ngừng phát huy tinh thần yêu nước của các tầng lớp nhân dân – Nguồn sức mạnh tinh thần to lớn.</h3>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-gold/30 text-xs text-forest/90"><strong>Vận dụng hôm nay:</strong> Khơi dậy lòng tự hào dân tộc, ý thức tự lực tự cường trong học tập, lao động và bảo vệ chủ quyền quốc gia.</div>
+                    </div>
+                    <div class="bg-cream p-5 rounded-xl border-2 border-gold/50 flex flex-col justify-between shadow-sm">
+                        <div>
+                            <span class="text-xs font-bold uppercase px-2.5 py-1 rounded bg-forest text-gold">Bài học 02</span>
+                            <h3 class="font-serif font-bold text-lg text-forest mt-3 mb-2">Củng cố, tăng cường khối đại đoàn kết toàn dân.</h3>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-gold/30 text-xs text-forest/90"><strong>Vận dụng hôm nay:</strong> Giữ vững sự đồng thuận xã hội, gắn kết đồng bào các dân tộc trong và ngoài nước cùng xây dựng Tổ quốc.</div>
+                    </div>
+                    <div class="bg-cream p-5 rounded-xl border-2 border-gold/50 flex flex-col justify-between shadow-sm">
+                        <div>
+                            <span class="text-xs font-bold uppercase px-2.5 py-1 rounded bg-forest text-gold">Bài học 03</span>
+                            <h3 class="font-serif font-bold text-lg text-forest mt-3 mb-2">Kết hợp sức mạnh dân tộc và sức mạnh thời đại, kết hợp chặt chẽ hai nhiệm vụ chiến lược: xây dựng và bảo vệ Tổ quốc.</h3>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-gold/30 text-xs text-forest/90"><strong>Vận dụng hôm nay:</strong> Chủ động hội nhập quốc tế, làm chủ khoa học công nghệ gắn liền với củng cố tiềm lực quốc phòng – an ninh.</div>
+                    </div>
+                    <div class="bg-cream p-5 rounded-xl border-2 border-gold/50 flex flex-col justify-between shadow-sm">
+                        <div>
+                            <span class="text-xs font-bold uppercase px-2.5 py-1 rounded bg-forest text-gold">Bài học 04</span>
+                            <h3 class="font-serif font-bold text-lg text-forest mt-3 mb-2">Phát triển sáng tạo nghệ thuật chiến tranh nhân dân, xây dựng nền quốc phòng toàn dân, thế trận nhân dân; chủ động bảo vệ Tổ quốc từ sớm, từ xa.</h3>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-gold/30 text-xs text-forest/90"><strong>Vận dụng hôm nay:</strong> Nâng cao cảnh giác, bảo vệ an ninh biên giới, biển đảo và không gian mạng ngay trong thời bình.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- G. FOOTER -->
+    <footer class="bg-darkgreen text-cream py-8 px-4 md:px-8 xl:px-10 border-t-4 border-gold">
+        <div class="max-w-[1680px] mx-auto flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+            <div class="max-w-3xl">
+                <span class="text-xs font-bold uppercase tracking-widest text-gold">Liên hệ trách nhiệm công dân hôm nay</span>
+                <p class="text-base font-medium text-cream mt-1">Hiểu đúng lịch sử – phản bác tin sai về biên giới, biển đảo. Học tốt, rèn kỷ luật, sẵn sàng thực hiện nghĩa vụ với Tổ quốc. Ứng dụng AI học sử có kiểm chứng.</p>
+            </div>
+            <div class="lg:text-right text-xs text-cream/85 space-y-1 shrink-0 border-l-2 border-gold/40 pl-5">
+                <p>Nội dung theo SGK Lịch sử 12, Kết nối tri thức, Bài 9. Phần Gạc Ma và Vị Xuyên là bổ sung tư liệu lịch sử.</p>
+                <p class="text-gold">Bản đồ minh họa vị trí tương đối, ranh giới theo bản đồ hành chính Việt Nam</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ENGINE BẢN ĐỒ SVG THUẦN (CHẠY 100% ĐỘC LẬP, KHÔNG CẦN LEAFLET / TILE NGOÀI) -->
+    <script>
+        /* 1. DỮ LIỆU ĐA GIÁC BIÊN GIỚI ĐÔNG NAM Á & CÁC NƯỚC TIẾP GIÁP */
+        const SEA_GEOJSON = {"type":"FeatureCollection","features":[{"type":"Feature","properties":{"iso":"PNG","name_vi":"Papua New Guinea","color":"#bdbdbd","is_sea":false,"label_lat":-6.2,"label_lng":141.8,"order":1},"geometry":{"type":"Polygon","coordinates":[[[142.735,-3.289],[143.0,-3.371],[143.0,-9.164],[142.628,-9.327],[142.068,-9.16],[141.034,-9.118],[141.017,-5.859],[141.0,-2.6],[142.735,-3.289]]]}},{"type":"Feature","properties":{"iso":"IND","name_vi":"Ấn Độ","color":"#bdbdbd","is_sea":false,"label_lat":25.5,"label_lng":92.5,"order":1},"geometry":{"type":"Polygon","coordinates":[[[97.403,27.883],[97.052,27.699],[97.134,27.084],[96.419,27.265],[95.125,26.574],[95.155,26.001],[94.603,25.162],[94.553,24.675],[94.107,23.851],[93.325,24.079],[93.286,23.044],[93.06,22.703],[93.166,22.278],[92.673,22.041],[92.146,23.627],[91.87,23.624],[91.706,22.985],[91.159,23.504],[91.468,24.073],[91.915,24.13],[92.376,24.977],[91.8,25.147],[90.872,25.133],[89.921,25.27],[89.832,25.965],[89.355,26.014],[88.563,26.447],[88.21,25.768],[88.932,25.239],[88.306,24.866],[88.084,24.502],[88.7,24.234],[88.53,23.631],[88.876,22.879],[89.032,22.056],[88.889,21.691],[88.208,21.703],[88.0,21.668],[88.0,26.413],[88.06,26.415],[88.175,26.81],[88.043,27.446],[88.12,27.877],[88.73,28.087],[88.814,27.299],[88.836,27.099],[89.745,26.719],[90.373,26.876],[91.218,26.809],[92.033,26.838],[92.104,27.453],[91.697,27.772],[92.503,27.897],[93.413,28.641],[94.566,29.277],[95.405,29.032],[96.118,29.453],[96.587,28.831],[96.249,28.411],[97.327,28.262],[97.403,27.883]]]}},{"type":"Feature","properties":{"iso":"BGD","name_vi":"Bangladesh","color":"#bdbdbd","is_sea":false,"label_lat":24.0,"label_lng":90.2,"order":1},"geometry":{"type":"Polygon","coordinates":[[[92.652,21.324],[92.303,21.475],[92.369,20.671],[92.083,21.192],[92.025,21.702],[91.835,22.183],[91.417,22.765],[90.496,22.805],[90.587,22.393],[90.273,21.836],[89.847,22.039],[89.702,21.857],[89.419,21.966],[89.032,22.056],[88.876,22.879],[88.53,23.631],[88.7,24.234],[88.084,24.502],[88.306,24.866],[88.932,25.239],[88.21,25.768],[88.563,26.447],[89.355,26.014],[89.832,25.965],[89.921,25.27],[90.872,25.133],[91.8,25.147],[92.376,24.977],[91.915,24.13],[91.468,24.073],[91.159,23.504],[91.706,22.985],[91.87,23.624],[92.146,23.627],[92.673,22.041],[92.652,21.324]]]}},{"type":"Feature","properties":{"iso":"BTN","name_vi":"Bhutan","color":"#bdbdbd","is_sea":false,"label_lat":27.4,"label_lng":90.4,"order":1},"geometry":{"type":"Polygon","coordinates":[[[92.104,27.453],[92.033,26.838],[91.218,26.809],[90.373,26.876],[89.745,26.719],[88.836,27.099],[88.814,27.299],[89.476,28.043],[90.016,28.296],[90.731,28.065],[91.259,28.041],[91.697,27.772],[92.104,27.453]]]}},{"type":"Feature","properties":{"iso":"AUS","name_vi":"Úc","color":"#bdbdbd","is_sea":false,"label_lat":-11.8,"label_lng":132.5,"order":1},"geometry":{"type":"MultiPolygon","coordinates":[[[[131.223,-12.184],[131.735,-12.302],[132.575,-12.114],[132.557,-11.603],[131.825,-11.274],[132.357,-11.129],[133.02,-11.376],[133.551,-11.787],[134.393,-12.042],[134.679,-11.941],[135.298,-12.249],[135.883,-11.962],[136.258,-12.049],[136.492,-11.857],[136.952,-12.352],[136.878,-12.5],[130.68,-12.5],[131.223,-12.184]]],[[[141.687,-12.408],[141.929,-11.877],[142.118,-11.328],[142.144,-11.043],[142.515,-10.668],[142.797,-11.157],[142.867,-11.785],[143.0,-11.849],[143.0,-12.5],[141.73,-12.5],[141.687,-12.408]]]]}},{"type":"Feature","properties":{"iso":"CHN","name_vi":"Trung Quốc","color":"#bdbdbd","is_sea":false,"label_lat":25.4,"label_lng":107.5,"order":1},"geometry":{"type":"MultiPolygon","coordinates":[[[[108.655,18.508],[108.626,19.368],[109.119,19.821],[110.212,20.101],[110.787,20.078],[111.01,19.696],[110.571,19.256],[110.339,18.678],[109.475,18.198],[108.655,18.508]]],[[[121.938,29.018],[121.684,28.226],[121.126,28.136],[120.395,27.053],[119.585,25.741],[118.657,24.547],[117.282,23.625],[115.891,22.783],[114.764,22.668],[114.153,22.224],[113.807,22.548],[113.241,22.051],[111.844,21.55],[110.785,21.397],[110.444,20.341],[109.89,20.282],[109.628,21.008],[109.864,21.395],[108.523,21.715],[108.05,21.552],[107.043,21.812],[106.567,22.218],[106.725,22.794],[105.811,22.977],[105.329,23.352],[104.477,22.819],[103.505,22.704],[102.707,22.709],[102.17,22.465],[101.652,22.318],[101.803,21.174],[101.27,21.202],[101.18,21.437],[101.15,21.85],[100.417,21.559],[99.983,21.743],[99.241,22.118],[99.532,22.949],[98.899,23.143],[98.66,24.063],[97.605,23.897],[97.725,25.084],[98.672,25.919],[98.712,26.744],[98.683,27.509],[98.246,27.747],[97.912,28.336],[97.327,28.262],[96.249,28.411],[96.587,28.831],[96.118,29.453],[95.405,29.032],[94.566,29.277],[93.413,28.641],[92.503,27.897],[91.697,27.772],[91.259,28.041],[90.731,28.065],[90.016,28.296],[89.476,28.043],[88.814,27.299],[88.73,28.087],[88.12,27.877],[88.0,27.887],[88.0,29.5],[122.029,29.5],[121.938,29.018]]]]}},{"type":"Feature","properties":{"iso":"TWN","name_vi":"Đài Loan","color":"#bdbdbd","is_sea":false,"label_lat":23.7,"label_lng":121.0,"order":1},"geometry":{"type":"Polygon","coordinates":[[[121.176,22.791],[120.747,21.971],[120.22,22.815],[120.106,23.556],[120.695,24.538],[121.495,25.295],[121.951,24.998],[121.778,24.394],[121.176,22.791]]]}},{"type":"Feature","properties":{"iso":"MMR","name_vi":"Myanmar","name_en":"Myanmar","capital":"Naypyidaw","cap_lat":19.7633,"cap_lng":96.0785,"label_lat":21.5,"label_lng":96.2,"color":"#b84a62","is_sea":true,"order":2},"geometry":{"type":"Polygon","coordinates":[[[99.543,20.187],[98.96,19.753],[98.254,19.708],[97.798,18.627],[97.376,18.445],[97.859,17.568],[98.494,16.838],[98.903,16.178],[98.537,15.308],[98.192,15.124],[98.431,14.622],[99.098,13.828],[99.212,13.269],[99.196,12.805],[99.587,11.893],[99.038,10.961],[98.554,9.933],[98.457,10.675],[98.765,11.441],[98.428,12.033],[98.51,13.122],[98.104,13.64],[97.778,14.837],[97.597,16.101],[97.165,16.929],[96.506,16.427],[95.369,15.714],[94.808,15.803],[94.189,16.038],[94.533,17.277],[94.325,18.214],[93.541,19.366],[93.663,19.727],[93.078,19.855],[92.369,20.671],[92.303,21.475],[92.652,21.324],[92.673,22.041],[93.166,22.278],[93.06,22.703],[93.286,23.044],[93.325,24.079],[94.107,23.851],[94.553,24.675],[94.603,25.162],[95.155,26.001],[95.125,26.574],[96.419,27.265],[97.134,27.084],[97.052,27.699],[97.403,27.883],[97.327,28.262],[97.912,28.336],[98.246,27.747],[98.683,27.509],[98.712,26.744],[98.672,25.919],[97.725,25.084],[97.605,23.897],[98.66,24.063],[98.899,23.143],[99.532,22.949],[99.241,22.118],[99.983,21.743],[100.417,21.559],[101.15,21.85],[101.18,21.437],[100.329,20.786],[100.116,20.418],[99.543,20.187]]]}},{"type":"Feature","properties":{"iso":"THA","name_vi":"Thái Lan","name_en":"Thailand","capital":"Băng Cốc","cap_lat":13.7563,"cap_lng":100.5018,"label_lat":15.2,"label_lng":101.0,"color":"#deb8a0","is_sea":true,"order":3},"geometry":{"type":"Polygon","coordinates":[[[104.281,14.417],[102.988,14.226],[102.348,13.394],[102.585,12.187],[101.687,12.646],[100.832,12.627],[100.978,13.413],[100.098,13.407],[100.019,12.307],[99.479,10.846],[99.154,9.963],[99.222,9.239],[99.874,9.208],[100.28,8.295],[100.459,7.43],[101.017,6.857],[101.623,6.741],[102.141,6.222],[101.814,5.811],[101.154,5.691],[101.076,6.205],[100.26,6.643],[100.086,6.464],[99.691,6.848],[99.52,7.343],[98.988,7.908],[98.504,8.382],[98.34,7.795],[98.15,8.35],[98.259,8.974],[98.554,9.933],[99.038,10.961],[99.587,11.893],[99.196,12.805],[99.212,13.269],[99.098,13.828],[98.431,14.622],[98.192,15.124],[98.537,15.308],[98.903,16.178],[98.494,16.838],[97.859,17.568],[97.376,18.445],[97.798,18.627],[98.254,19.708],[98.96,19.753],[99.543,20.187],[100.116,20.418],[100.549,20.109],[100.606,19.508],[101.282,19.463],[101.036,18.409],[101.06,17.512],[102.114,18.109],[102.413,17.933],[102.999,17.962],[103.2,18.31],[103.956,18.241],[104.717,17.429],[104.779,16.442],[105.589,15.57],[105.544,14.724],[105.219,14.273],[104.281,14.417]]]}},{"type":"Feature","properties":{"iso":"LAO","name_vi":"Lào","name_en":"Laos","capital":"Viêng Chăn","cap_lat":17.9757,"cap_lng":102.6331,"label_lat":19.3,"label_lng":103.3,"color":"#9c6317","is_sea":true,"order":4},"geometry":{"type":"Polygon","coordinates":[[[106.496,14.571],[106.044,13.881],[105.219,14.273],[105.544,14.724],[105.589,15.57],[104.779,16.442],[104.717,17.429],[103.956,18.241],[103.2,18.31],[102.999,17.962],[102.413,17.933],[102.114,18.109],[101.06,17.512],[101.036,18.409],[101.282,19.463],[100.606,19.508],[100.549,20.109],[100.116,20.418],[100.329,20.786],[101.18,21.437],[101.27,21.202],[101.803,21.174],[101.652,22.318],[102.17,22.465],[102.755,21.675],[103.204,20.767],[104.435,20.759],[104.823,19.887],[104.183,19.625],[103.897,19.265],[105.095,18.667],[105.926,17.485],[106.556,16.604],[107.313,15.909],[107.565,15.202],[107.383,14.202],[106.496,14.571]]]}},{"type":"Feature","properties":{"iso":"IDN","name_vi":"Indonesia","name_en":"Indonesia","capital":"Jakarta","cap_lat":-6.2088,"cap_lng":106.8456,"label_lat":-2.2,"label_lng":113.8,"color":"#f2bd61","is_sea":true,"order":5},"geometry":{"type":"MultiPolygon","coordinates":[[[[141.0,-2.6],[141.017,-5.859],[141.034,-9.118],[140.143,-8.297],[139.128,-8.096],[138.881,-8.381],[137.614,-8.412],[138.039,-7.598],[138.669,-7.32],[138.408,-6.233],[137.928,-5.393],[135.989,-4.547],[135.165,-4.463],[133.663,-3.539],[133.368,-4.025],[132.984,-4.113],[132.757,-3.746],[132.754,-3.312],[131.99,-2.821],[133.067,-2.46],[133.78,-2.48],[133.696,-2.215],[132.232,-2.213],[131.836,-1.617],[130.943,-1.433],[130.52,-0.938],[131.868,-0.695],[132.38,-0.37],[133.986,-0.78],[134.143,-1.152],[134.423,-2.769],[135.458,-3.368],[136.293,-2.307],[137.441,-1.704],[138.33,-1.703],[139.185,-2.051],[139.927,-2.409],[141.0,-2.6]]],[[[124.969,-8.893],[125.07,-9.09],[125.089,-9.393],[124.436,-10.14],[123.58,-10.36],[123.46,-10.24],[123.55,-9.9],[123.98,-9.29],[124.969,-8.893]]],[[[134.21,-6.895],[134.113,-6.142],[134.29,-5.783],[134.5,-5.445],[134.727,-5.738],[134.725,-6.214],[134.21,-6.895]]],[[[117.882,4.138],[117.313,3.234],[118.048,2.288],[117.876,1.828],[118.997,0.902],[117.812,0.784],[117.478,0.102],[117.522,-0.804],[116.56,-1.488],[116.534,-2.484],[116.148,-4.013],[116.001,-3.657],[114.865,-4.107],[114.469,-3.496],[113.756,-3.439],[113.257,-3.119],[112.068,-3.478],[111.703,-2.994],[111.048,-3.049],[110.224,-2.934],[110.071,-1.593],[109.572,-1.315],[109.092,-0.46],[108.953,0.415],[109.069,1.342],[109.663,2.006],[109.83,1.338],[110.514,0.773],[111.159,0.976],[111.798,0.904],[112.38,1.41],[112.86,1.498],[113.806,1.218],[114.621,1.431],[115.134,2.821],[115.519,3.169],[115.866,4.307],[117.015,4.306],[117.882,4.138]]],[[[129.371,-2.802],[130.471,-3.094],[130.835,-3.858],[129.991,-3.446],[129.155,-3.363],[128.591,-3.429],[127.899,-3.393],[128.136,-2.844],[129.371,-2.802]]],[[[126.875,-3.791],[126.184,-3.607],[125.989,-3.177],[127.001,-3.129],[127.249,-3.459],[126.875,-3.791]]],[[[127.932,2.175],[128.004,1.629],[128.595,1.541],[128.688,1.132],[128.636,0.258],[128.12,0.356],[127.968,-0.252],[128.38,-0.78],[128.1,-0.9],[127.696,-0.267],[127.399,1.012],[127.601,1.811],[127.932,2.175]]],[[[122.928,0.875],[124.078,0.917],[125.066,1.643],[125.241,1.42],[124.437,0.428],[123.686,0.236],[122.723,0.431],[121.057,0.381],[120.183,0.237],[120.041,-0.52],[120.936,-1.409],[121.476,-0.956],[123.341,-0.616],[123.258,-1.076],[122.823,-0.931],[122.389,-1.517],[121.508,-1.904],[122.455,-3.186],[122.272,-3.53],[123.171,-4.684],[123.162,-5.341],[122.629,-5.635],[122.236,-5.283],[122.72,-4.464],[121.738,-4.851],[121.489,-4.575],[121.619,-4.188],[120.898,-3.602],[120.972,-2.628],[120.305,-2.932],[120.39,-4.098],[120.431,-5.528],[119.797,-5.673],[119.367,-5.38],[119.654,-4.459],[119.499,-3.494],[119.078,-3.487],[118.768,-2.802],[119.181,-2.147],[119.323,-1.353],[119.826,0.154],[120.036,0.566],[120.886,1.309],[121.667,1.014],[122.928,0.875]]],[[[120.295,-10.259],[118.968,-9.558],[119.9,-9.361],[120.426,-9.666],[120.776,-9.97],[120.716,-10.24],[120.295,-10.259]]],[[[121.342,-8.537],[122.007,-8.461],[122.904,-8.094],[122.757,-8.65],[121.254,-8.934],[119.924,-8.81],[119.921,-8.445],[120.715,-8.237],[121.342,-8.537]]],[[[118.261,-8.362],[118.878,-8.281],[119.127,-8.706],[117.97,-8.907],[117.278,-9.041],[116.74,-9.033],[117.084,-8.457],[117.632,-8.449],[117.9,-8.096],[118.261,-8.362]]],[[[108.487,-6.422],[108.623,-6.778],[110.539,-6.877],[110.76,-6.465],[112.615,-6.946],[112.979,-7.594],[114.479,-7.777],[115.706,-8.371],[114.565,-8.752],[113.465,-8.349],[112.56,-8.376],[111.522,-8.302],[110.586,-8.123],[109.428,-7.741],[108.694,-7.642],[108.278,-7.767],[106.454,-7.355],[106.281,-6.925],[105.365,-6.851],[106.052,-5.896],[107.265,-5.955],[108.072,-6.346],[108.487,-6.422]]],[[[104.37,-1.085],[104.539,-1.782],[104.888,-2.34],[105.622,-2.429],[106.109,-3.062],[105.857,-4.306],[105.818,-5.852],[104.71,-5.873],[103.868,-5.037],[102.584,-4.22],[102.156,-3.614],[101.399,-2.8],[100.903,-2.05],[100.142,-0.65],[99.264,0.183],[98.97,1.043],[98.601,1.824],[97.7,2.453],[97.177,3.309],[96.424,3.869],[95.381,4.971],[95.293,5.48],[95.937,5.44],[97.485,5.246],[98.369,4.268],[99.143,3.59],[99.694,3.174],[100.641,2.099],[101.658,2.084],[102.498,1.399],[103.077,0.561],[103.838,0.105],[103.438,-0.712],[104.011,-1.059],[104.37,-1.085]]],[[[105.1,-3.1],[106.8,-3.0],[106.1,-1.6],[105.1,-2.0],[105.1,-3.1]]],[[[107.5,-3.2],[108.3,-3.2],[108.2,-2.5],[107.5,-2.6],[107.5,-3.2]]],[[[114.4,-8.8],[115.7,-8.8],[115.6,-8.1],[114.4,-8.1],[114.4,-8.8]]],[[[115.8,-8.9],[116.7,-8.9],[116.7,-8.2],[115.8,-8.2],[115.8,-8.9]]],[[[116.8,-9.1],[119.2,-8.8],[119.1,-8.1],[116.8,-8.3],[116.8,-9.1]]]]}},{"type":"Feature","properties":{"iso":"KHM","name_vi":"Cam-pu-chia","name_en":"Cambodia","capital":"Phnôm Pênh","cap_lat":11.5564,"cap_lng":104.9282,"label_lat":12.8,"label_lng":104.9,"color":"#b8efe6","is_sea":true,"order":5},"geometry":{"type":"Polygon","coordinates":[[[102.348,13.394],[102.988,14.226],[104.281,14.417],[105.219,14.273],[106.044,13.881],[106.496,14.571],[107.383,14.202],[107.615,13.536],[107.491,12.337],[105.811,11.568],[106.25,10.962],[105.2,10.889],[104.334,10.487],[103.497,10.633],[103.091,11.154],[102.585,12.187],[102.348,13.394]]]}},{"type":"Feature","properties":{"iso":"MYS","name_vi":"Malaysia","name_en":"Malaysia","capital":"Kuala Lumpur","cap_lat":3.139,"cap_lng":101.6869,"label_lat":3.8,"label_lng":102.2,"color":"#383094","is_sea":true,"order":6},"geometry":{"type":"MultiPolygon","coordinates":[[[[100.26,6.643],[101.076,6.205],[101.154,5.691],[101.814,5.811],[102.141,6.222],[102.371,6.128],[102.962,5.524],[103.381,4.855],[103.439,4.182],[103.332,3.727],[103.429,3.383],[103.502,2.791],[103.855,2.515],[104.248,1.631],[104.229,1.293],[103.52,1.226],[102.574,1.967],[101.391,2.761],[101.274,3.27],[100.695,3.939],[100.557,4.767],[100.197,5.312],[100.306,6.041],[100.086,6.464],[100.26,6.643]]],[[[117.015,4.306],[115.866,4.307],[115.519,3.169],[115.134,2.821],[114.621,1.431],[113.806,1.218],[112.86,1.498],[112.38,1.41],[111.798,0.904],[111.159,0.976],[110.514,0.773],[109.83,1.338],[109.663,2.006],[110.396,1.664],[111.169,1.851],[111.37,2.697],[111.797,2.886],[112.996,3.102],[113.713,3.894],[114.204,4.526],[114.66,4.008],[114.87,4.348],[115.347,4.317],[115.406,4.955],[115.451,5.448],[116.221,6.143],[116.725,6.925],[117.13,6.928],[117.643,6.422],[117.689,5.987],[118.348,5.709],[119.182,5.408],[119.111,5.016],[118.44,4.967],[118.618,4.478],[117.882,4.138],[117.015,4.306]]]]}},{"type":"Feature","properties":{"iso":"PHL","name_vi":"Philippines","name_en":"Philippines","capital":"Manila","cap_lat":14.5995,"cap_lng":120.9842,"label_lat":12.8,"label_lng":122.5,"color":"#519956","is_sea":true,"order":7},"geometry":{"type":"MultiPolygon","coordinates":[[[[120.834,12.704],[120.323,13.466],[121.18,13.43],[121.527,13.07],[121.262,12.206],[120.834,12.704]]],[[[122.586,9.981],[122.837,10.261],[122.947,10.882],[123.499,10.941],[123.338,10.267],[124.078,11.233],[123.982,10.279],[123.623,9.95],[123.31,9.318],[122.996,9.022],[122.38,9.713],[122.586,9.981]]],[[[126.377,8.415],[126.479,7.75],[126.537,7.189],[126.197,6.274],[125.831,7.294],[125.364,6.786],[125.683,6.05],[125.397,5.581],[124.22,6.161],[123.939,6.885],[124.244,7.361],[123.61,7.834],[123.296,7.419],[122.826,7.457],[122.085,6.899],[121.92,7.192],[122.312,8.035],[122.942,8.316],[123.488,8.693],[123.841,8.24],[124.601,8.514],[124.765,8.96],[125.471,8.987],[125.412,9.76],[126.223,9.286],[126.307,8.782],[126.377,8.415]]],[[[118.505,9.316],[117.174,8.367],[117.664,9.067],[118.387,9.684],[118.987,10.376],[119.511,11.37],[119.69,10.554],[119.029,10.004],[118.505,9.316]]],[[[122.337,18.225],[122.174,17.81],[122.516,17.094],[122.252,16.262],[121.663,15.931],[121.505,15.125],[121.729,14.328],[122.259,14.218],[122.701,14.337],[123.95,13.782],[123.855,13.238],[124.181,12.998],[124.077,12.537],[123.298,13.028],[122.929,13.553],[122.671,13.186],[122.035,13.784],[121.126,13.637],[120.629,13.858],[120.679,14.271],[120.992,14.525],[120.693,14.757],[120.564,14.396],[120.07,14.971],[119.921,15.406],[119.884,16.364],[120.286,16.035],[120.39,17.599],[120.716,18.505],[121.321,18.504],[121.938,18.219],[122.246,18.479],[122.337,18.225]]],[[[122.038,11.416],[121.884,11.892],[122.484,11.582],[123.12,11.584],[123.101,11.166],[122.638,10.741],[122.003,10.441],[121.967,10.906],[122.038,11.416]]],[[[125.503,12.163],[125.783,11.046],[125.012,11.311],[125.033,10.976],[125.277,10.359],[124.802,10.135],[124.76,10.838],[124.459,10.89],[124.303,11.495],[124.891,11.416],[124.878,11.794],[124.267,12.558],[125.227,12.536],[125.503,12.163]]],[[[123.3,9.4],[123.7,9.4],[124.1,11.2],[123.7,11.2],[123.3,9.4]]],[[[123.7,9.6],[124.6,9.6],[124.6,10.15],[123.7,10.15],[123.7,9.6]]]]}},{"type":"Feature","properties":{"iso":"TLS","name_vi":"Đông Timor","name_en":"East Timor","capital":"Dili","cap_lat":-8.5569,"cap_lng":125.5603,"label_lat":-9.6,"label_lng":126.3,"color":"#7a0c18","is_sea":true,"order":9},"geometry":{"type":"Polygon","coordinates":[[[125.086,-8.657],[125.947,-8.432],[126.645,-8.398],[126.957,-8.273],[127.336,-8.397],[126.968,-8.668],[125.926,-9.106],[125.089,-9.393],[125.07,-9.09],[124.969,-8.893],[125.086,-8.657]]]}},{"type":"Feature","properties":{"iso":"BRN","name_vi":"Brunei","name_en":"Brunei","capital":"Bandar Seri Begawan","cap_lat":4.9031,"cap_lng":114.9398,"label_lat":5.3,"label_lng":114.6,"color":"#c95b3c","is_sea":true,"order":9},"geometry":{"type":"Polygon","coordinates":[[[115.406,4.955],[115.347,4.317],[114.87,4.348],[114.66,4.008],[114.204,4.526],[114.6,4.9],[115.451,5.448],[115.406,4.955]]]}},{"type":"Feature","properties":{"iso":"SGP","name_vi":"Singapore","name_en":"Singapore","capital":"Singapore","cap_lat":1.3521,"cap_lng":103.8198,"label_lat":1.35,"label_lng":104.65,"color":"#0d9488","is_sea":true,"order":9},"geometry":{"type":"Polygon","coordinates":[[[103.62,1.22],[104.04,1.22],[104.04,1.47],[103.62,1.47],[103.62,1.22]]]}},{"type":"Feature","properties":{"iso":"VNM","name_vi":"Việt Nam","name_en":"Vietnam","capital":"Hà Nội","cap_lat":21.0285,"cap_lng":105.8542,"label_lat":16.0,"label_lng":108.0,"color":"#dc2626","is_sea":true,"order":10},"geometry":{"type":"MultiPolygon","coordinates":[[[[104.334,10.487],[105.2,10.889],[106.25,10.962],[105.811,11.568],[107.491,12.337],[107.615,13.536],[107.383,14.202],[107.565,15.202],[107.313,15.909],[106.556,16.604],[105.926,17.485],[105.095,18.667],[103.897,19.265],[104.183,19.625],[104.823,19.887],[104.435,20.759],[103.204,20.767],[102.755,21.675],[102.17,22.465],[102.707,22.709],[103.505,22.704],[104.477,22.819],[105.329,23.352],[105.811,22.977],[106.725,22.794],[106.567,22.218],[107.043,21.812],[108.05,21.552],[107.75,21.35],[107.4,21.1],[107.08,20.95],[106.715,20.697],[106.6,20.35],[106.25,20.05],[105.882,19.752],[105.8,19.35],[105.662,19.058],[105.75,18.75],[106.05,18.4],[106.427,18.004],[106.62,17.48],[107.1,17.05],[107.362,16.697],[107.85,16.32],[108.269,16.08],[108.55,15.65],[108.877,15.277],[109.1,14.6],[109.25,13.77],[109.335,13.426],[109.45,12.9],[109.25,12.25],[109.2,11.667],[108.9,11.35],[108.366,11.008],[107.75,10.68],[107.221,10.364],[106.85,10.38],[106.75,10.05],[106.405,9.531],[105.75,9.2],[105.158,8.6],[104.795,9.241],[105.076,9.918],[104.5,10.38],[104.334,10.487],[104.334,10.487]]],[[[103.85,10.02],[103.98,10.02],[104.06,10.42],[103.88,10.38],[103.85,10.02]]],[[[103.42,9.25],[103.55,9.25],[103.55,9.38],[103.42,9.38],[103.42,9.25]]],[[[106.52,8.62],[106.7,8.62],[106.7,8.78],[106.52,8.78],[106.52,8.62]]],[[[106.92,20.72],[107.08,20.72],[107.08,20.88],[106.92,20.88],[106.92,20.72]]],[[[111.5,16.4],[111.8,16.4],[111.8,16.65],[111.5,16.65],[111.5,16.4]]],[[[112.15,16.7],[112.45,16.7],[112.45,16.95],[112.15,16.95],[112.15,16.7]]],[[[114.15,9.75],[114.45,9.75],[114.45,10.05],[114.15,10.05],[114.15,9.75]]],[[[111.8,8.55],[112.1,8.55],[112.1,8.8],[111.8,8.8],[111.8,8.55]]],[[[114.2,11.35],[114.5,11.35],[114.5,11.55],[114.2,11.55],[114.2,11.35]]]]}}]};
+
+        /* 2. DỮ LIỆU 14 SỰ KIỆN LỊCH SỬ (STT 1 -> 14) */
+        const EVENTS_DATA = [
+            {
+                stt: 1, year: 1975, date: "Sau tháng 4/1975", front: "sea", frontName: "Biển Đông",
+                title: "Hoàng Sa, Trường Sa – Quản lý toàn bộ lãnh thổ",
+                location: "Quần đảo Hoàng Sa và Quần đảo Trường Sa",
+                lat: 12.80, lng: 112.20, minSpanDeg: 11,
+                desc: "Sau tháng 4/1975, Nhà nước Cộng hòa xã hội chủ nghĩa Việt Nam quản lý toàn bộ lãnh thổ đất nước, gồm 2 quần đảo Hoàng Sa và Trường Sa trên Biển Đông.",
+                significance: "Khẳng định chủ quyền liên tục, hợp pháp và toàn vẹn lãnh thổ của nước Việt Nam thống nhất.",
+                svgTitle: "Sơ đồ tiếp quản & quản lý chủ quyền Hoàng Sa – Trường Sa (Sau 4/1975)",
+                svgType: "sea_sovereignty",
+                arrows: [
+                    { type: "move", from: [11.95, 109.20], to: [10.20, 114.00], labelPos: 0.55, offset: [-0.45, 0], label: "Hải quân Việt Nam TIẾN TỚI tiếp quản, quản lý quần đảo Trường Sa" },
+                    { type: "move", from: [16.05, 108.25], to: [16.50, 111.60], labelPos: 0.55, offset: [0.45, 0], label: "Khẳng định chủ quyền đối với quần đảo Hoàng Sa" }
+                ]
+            },
+            {
+                stt: 2, year: 1975, date: "Từ tháng 5/1975", front: "southwest", frontName: "Tây Nam",
+                title: "Phú Quốc, Thổ Chu – Quân Pol Pot khiêu khích, chiếm đảo",
+                location: "Đảo Phú Quốc và đảo Thổ Chu",
+                lat: 9.85, lng: 103.85, minSpanDeg: 4.2,
+                desc: "Từ tháng 5/1975, quân Pol Pot (Khmer Đỏ) liên tục khiêu khích vũ trang, xâm chiếm đảo Phú Quốc và đảo Thổ Chu của Việt Nam. Quân và dân ta kiên quyết đánh trả, thu hồi đảo.",
+                significance: "Mở đầu các hành động xâm phạm chủ quyền biên giới, biển đảo Tây Nam của quân Pol Pot ngay sau tháng 4/1975.",
+                svgTitle: "Diễn biến chiến sự tại đảo Phú Quốc – Thổ Chu (Tháng 5/1975)",
+                svgType: "island_defense",
+                arrows: [
+                    { type: "attack", from: [10.62, 103.45], to: [10.22, 103.95], labelPos: 0.45, offset: [0.22, 0.1], label: "Quân Pol Pot TẤN CÔNG đảo Phú Quốc (5/1975)" },
+                    { type: "attack", from: [10.35, 103.10], to: [9.32, 103.48], labelPos: 0.5, offset: [0.05, -0.35], label: "Quân Pol Pot TẤN CÔNG, chiếm đảo Thổ Chu" },
+                    { type: "move", from: [10.01, 105.08], to: [9.35, 103.55], labelPos: 0.48, offset: [-0.26, 0.15], label: "Quân đội Việt Nam TIẾN TỚI phản kích giải phóng đảo" },
+                    { type: "retreat", from: [9.38, 103.45], to: [10.25, 102.95], labelPos: 0.65, offset: [-0.25, -0.25], label: "Quân Pol Pot bị đánh bật, THÁO CHẠY" }
+                ]
+            },
+            {
+                stt: 3, year: 1975, date: "Từ giữa năm 1975", front: "north", frontName: "Phía Bắc",
+                title: "Mốc phía Bắc – Căng thẳng quan hệ & khiêu khích biên giới",
+                location: "Tuyến biên giới phía Bắc Việt Nam",
+                lat: 22.10, lng: 106.20, minSpanDeg: 5.5,
+                desc: "Giữa năm 1975, quan hệ Việt Nam – Trung Quốc căng thẳng. Trung Quốc đơn phương chấm dứt viện trợ kinh tế, kỹ thuật, khiêu khích, xâm phạm biên giới và gây vấn đề người Hoa.",
+                significance: "Tạo ra tình thế phức tạp, đe dọa trực tiếp an ninh vùng biên giới phía Bắc của Tổ quốc.",
+                svgTitle: "Bối cảnh căng thẳng dọc biên giới phía Bắc (Từ giữa 1975)",
+                svgType: "north_tension",
+                arrows: [
+                    { type: "attack", from: [22.75, 106.85], to: [22.05, 106.60], labelPos: 0.5, offset: [0.3, 0.15], label: "Khiêu khích, xâm phạm dọc biên giới phía Bắc" },
+                    { type: "move", from: [21.25, 106.05], to: [21.95, 106.55], labelPos: 0.5, offset: [-0.3, -0.1], label: "Lực lượng vũ trang Việt Nam TIẾN TỚI củng cố thế trận phòng thủ" }
+                ]
+            },
+            {
+                stt: 4, year: 1977, date: "30/4/1977 – 5/1/1978", front: "southwest", frontName: "Tây Nam",
+                title: "Biên giới Tây Nam Giai đoạn 1 – Tấn công An Giang & Vừa đánh trả vừa ngoại giao",
+                location: "Tuyến biên giới tỉnh An Giang và biên giới Tây Nam",
+                lat: 10.68, lng: 105.08, minSpanDeg: 3.5,
+                desc: "Ngày 30/4/1977, quân Pol Pot tấn công dọc tuyến biên giới tỉnh An Giang. Trong Giai đoạn 1 (30/4/1977 – 5/1/1978), Việt Nam vừa đánh trả bảo vệ biên giới vừa nỗ lực ngoại giao tìm giải pháp hòa bình.",
+                significance: "Thể hiện rõ thiện chí hòa bình và sự kiềm chế của Việt Nam trước các hành động leo thang xâm lược.",
+                svgTitle: "Giai đoạn 1 (30/4/1977 – 5/1/1978): Vừa đánh trả vừa nỗ lực ngoại giao",
+                svgType: "sw_stage1",
+                arrows: [
+                    { type: "attack", from: [11.12, 104.72], to: [10.68, 105.08], labelPos: 0.5, offset: [0.22, -0.1], label: "30/4/1977: Quân Pol Pot TẤN CÔNG dọc biên giới An Giang" },
+                    { type: "move", from: [10.35, 105.45], to: [10.65, 105.12], labelPos: 0.5, offset: [-0.22, 0.1], label: "Quân dân Việt Nam TIẾN TỚI đánh trả bảo vệ biên giới" }
+                ]
+            },
+            {
+                stt: 5, year: 1977, date: "Giai đoạn 1977 – 1978", front: "southwest", frontName: "Tây Nam",
+                title: "Tân Lập, Tây Ninh – Quân Pol Pot thảm sát dân thường",
+                location: "Xã Tân Lập, huyện Tân Biên, tỉnh Tây Ninh",
+                lat: 11.58, lng: 105.98, minSpanDeg: 3.2, isMemorial: true,
+                desc: "Quân Pol Pot vượt biên giới đột nhập xã Tân Lập (Tây Ninh), thảm sát dã man dân thường vô tội, đốt phá xóm làng vùng biên giới Tây Nam.",
+                significance: "Tội ác tàn bạo của quân Pol Pot đối với nhân dân Việt Nam dọc tuyến biên giới Tây Ninh.",
+                svgTitle: "Tưởng niệm đồng bào bị quân Pol Pot thảm sát tại Tân Lập, Tây Ninh",
+                svgType: "memorial_sw",
+                arrows: [
+                    { type: "attack", from: [11.88, 105.75], to: [11.58, 105.98], labelPos: 0.5, offset: [0.2, -0.05], label: "Quân Pol Pot TẤN CÔNG và thảm sát dân thường tại Tân Lập" },
+                    { type: "move", from: [11.28, 106.15], to: [11.55, 106.00], labelPos: 0.5, offset: [-0.2, 0.1], label: "Lực lượng vũ trang Tây Ninh TIẾN TỚI đánh đuổi quân Pol Pot" }
+                ]
+            },
+            {
+                stt: 6, year: 1978, date: "18 – 30/4/1978", front: "southwest", frontName: "Tây Nam",
+                title: "Ba Chúc, An Giang – Thảm sát 3.157 dân thường",
+                location: "Ba Chúc, huyện Tri Tôn, tỉnh An Giang",
+                lat: 10.49, lng: 104.91, minSpanDeg: 3.5, isMemorial: true,
+                desc: "Từ ngày 18 đến 30/4/1978, quân Pol Pot tấn công vùng biên giới An Giang, gây ra vụ thảm sát tại Ba Chúc làm 3.157 dân thường thiệt mạng.",
+                significance: "Đỉnh điểm tội ác diệt chủng của tập đoàn Pol Pot đối với đồng bào ta ở biên giới Tây Nam.",
+                svgTitle: "Ba Chúc (18–30/4/1978): 3.157 dân thường bị quân Pol Pot thảm sát",
+                svgType: "memorial_bachuc",
+                arrows: [
+                    { type: "attack", from: [10.78, 104.62], to: [10.49, 104.91], labelPos: 0.45, offset: [0.24, 0.05], label: "18–30/4/1978: Quân Pol Pot TẤN CÔNG Ba Chúc" },
+                    { type: "move", from: [10.35, 105.32], to: [10.49, 104.94], labelPos: 0.5, offset: [-0.24, 0.12], label: "Quân đội Việt Nam TIẾN TỚI giải cứu nhân dân và truy kích" },
+                    { type: "retreat", from: [10.52, 104.88], to: [10.85, 104.55], labelPos: 0.7, offset: [-0.14, -0.28], label: "Quân Pol Pot THÁO CHẠY khỏi Ba Chúc" }
+                ]
+            },
+            {
+                stt: 7, year: 1978, date: "22/12/1978 (Giai đoạn 2: 6/1/1978 – 7/1/1979)", front: "southwest", frontName: "Tây Nam",
+                title: "Tây Ninh – Quân Pol Pot huy động 19 sư đoàn tấn công quy mô lớn",
+                location: "Tỉnh Tây Ninh và toàn tuyến biên giới Tây Nam",
+                lat: 11.32, lng: 106.10, minSpanDeg: 3.6,
+                desc: "Trong Giai đoạn 2 (6/1/1978 – 7/1/1979), quân Pol Pot xâm lược toàn tuyến. Ngày 22/12/1978, Pol Pot huy động 19 sư đoàn bộ binh + pháo binh, xe tăng tấn công quy mô lớn vào Tây Ninh. Việt Nam thực hiện quyền tự vệ chính đáng, mở cuộc tổng phản công.",
+                significance: "Đập tan cuộc tiến công quy mô lớn của 19 sư đoàn Pol Pot, chuyển sang tổng phản công chiến lược.",
+                svgTitle: "22/12/1978: Đánh bại 19 sư đoàn Pol Pot tại Tây Ninh – Mở cuộc tổng phản công",
+                svgType: "tayninh_counter",
+                arrows: [
+                    { type: "attack", from: [11.68, 105.62], to: [11.32, 106.10], labelPos: 0.45, offset: [0.24, 0.05], label: "22/12/1978: 19 sư đoàn Pol Pot TẤN CÔNG quy mô lớn vào Tây Ninh" },
+                    { type: "move", from: [11.05, 106.38], to: [11.35, 106.05], labelPos: 0.5, offset: [-0.24, 0.1], label: "Quân đội Việt Nam TIẾN TỚI mở cuộc tổng phản công tự vệ" },
+                    { type: "retreat", from: [11.36, 105.98], to: [11.62, 105.42], labelPos: 0.68, offset: [-0.18, -0.2], label: "Các sư đoàn Pol Pot tan rã, THÁO CHẠY" }
+                ]
+            },
+            {
+                stt: 8, year: 1979, date: "7/1/1979", front: "southwest", frontName: "Tây Nam",
+                title: "Phnom Penh (Cam-pu-chia) – Giải phóng thủ đô Phnom Penh",
+                location: "Thủ đô Phnom Penh, Cam-pu-chia",
+                lat: 11.5564, lng: 104.9282, minSpanDeg: 5.5,
+                desc: "Theo yêu cầu của Mặt trận Đoàn kết dân tộc cứu nước Cam-pu-chia, quân tình nguyện Việt Nam cùng quân dân Cam-pu-chia đánh đổ chính quyền Pol Pot. Ngày 7/1/1979, thủ đô Phnom Penh được giải phóng.",
+                significance: "Giành thắng lợi hoàn toàn trong cuộc chiến tranh bảo vệ biên giới Tây Nam và cứu nhân dân Cam-pu-chia khỏi họa diệt chủng.",
+                svgTitle: "Ngày 7/1/1979: Giải phóng Phnom Penh – Đánh đổ chính quyền Pol Pot",
+                svgType: "phnompenh_liberation",
+                arrows: [
+                    { type: "move", from: [11.32, 106.10], to: [11.5564, 104.9282], labelPos: 0.5, offset: [0.3, 0.1], label: "Quân tình nguyện Việt Nam & quân dân KPC TIẾN TỚI giải phóng Phnom Penh" },
+                    { type: "move", from: [10.65, 105.10], to: [11.50, 104.90], labelPos: 0.5, offset: [-0.32, 0.0], label: "Cánh quân phía Nam TIẾN TỚI phối hợp giải phóng (7/1/1979)" },
+                    { type: "retreat", from: [11.58, 104.88], to: [12.75, 103.25], labelPos: 0.55, offset: [0.28, -0.1], label: "Chính quyền Pol Pot sụp đổ, THÁO CHẠY khỏi Phnom Penh" }
+                ]
+            },
+            {
+                stt: 9, year: 1979, date: "17/2/1979", front: "north", frontName: "Phía Bắc",
+                title: "Móng Cái đến Phong Thổ – Tiến công dọc biên giới dài hơn 1.000 km",
+                location: "Từ Móng Cái (Quảng Ninh) đến Phong Thổ (Lai Châu)",
+                lat: 22.35, lng: 105.30, minSpanDeg: 7.5,
+                desc: "Ngày 17/2/1979, hàng chục vạn quân Trung Quốc tiến công dọc tuyến biên giới phía Bắc dài hơn 1.000 km từ Móng Cái (Quảng Ninh) đến Phong Thổ (Lai Châu).",
+                significance: "Quân và dân Việt Nam kiên quyết đứng lên chiến đấu bảo vệ chủ quyền lãnh thổ biên giới phía Bắc.",
+                svgTitle: "Ngày 17/2/1979: Chiến sự nổ ra dọc tuyến biên giới dài hơn 1.000 km",
+                svgType: "north_1000km",
+                arrows: [
+                    { type: "attack", from: [23.35, 103.20], to: [22.48, 103.65], labelPos: 0.5, offset: [0.35, -0.25], label: "17/2/1979: Quân Trung Quốc TẤN CÔNG hướng Phong Thổ – Lào Cai" },
+                    { type: "attack", from: [23.45, 106.15], to: [22.66, 106.25], labelPos: 0.5, offset: [0.42, 0.0], label: "Quân Trung Quốc TẤN CÔNG hướng Hà Giang – Cao Bằng" },
+                    { type: "attack", from: [22.45, 107.30], to: [21.55, 107.95], labelPos: 0.5, offset: [-0.35, 0.25], label: "Quân Trung Quốc TẤN CÔNG hướng Lạng Sơn – Móng Cái" }
+                ]
+            },
+            {
+                stt: 10, year: 1979, date: "Tháng 2 – Tháng 3/1979", front: "north", frontName: "Phía Bắc",
+                title: "6 tỉnh biên giới phía Bắc – Phá mục tiêu “đánh nhanh, thắng nhanh”",
+                location: "6 tỉnh: Lai Châu, Lào Cai, Hà Giang, Cao Bằng, Lạng Sơn, Quảng Ninh",
+                lat: 22.15, lng: 106.45, minSpanDeg: 6.2,
+                desc: "Quân dân 6 tỉnh biên giới phía Bắc (Lai Châu, Lào Cai, Hà Giang, Cao Bằng, Lạng Sơn, Quảng Ninh) chiến đấu anh dũng. Các trận quyết liệt ở Lạng Sơn, Cao Bằng, Lào Cai đã phá mục tiêu “đánh nhanh, thắng nhanh”.",
+                significance: "Đập tan kế hoạch đánh nhanh thắng nhanh, giữ vững phòng tuyến bảo vệ Tổ quốc.",
+                svgTitle: "Các trận quyết liệt ở Lạng Sơn, Cao Bằng, Lào Cai phá mục tiêu 'đánh nhanh, thắng nhanh'",
+                svgType: "six_provinces",
+                arrows: [
+                    { type: "attack", from: [22.95, 106.75], to: [21.88, 106.76], labelPos: 0.45, offset: [0.35, 0.25], label: "Quân Trung Quốc TẤN CÔNG Lạng Sơn, Cao Bằng, Lào Cai" },
+                    { type: "move", from: [21.15, 106.05], to: [21.82, 106.72], labelPos: 0.5, offset: [-0.35, -0.1], label: "Quân dân 6 tỉnh TIẾN TỚI giáng trả quyết liệt, chặn đứng đối phương" }
+                ]
+            },
+            {
+                stt: 11, year: 1979, date: "5/3/1979 – 18/3/1979", front: "north", frontName: "Phía Bắc",
+                title: "Biên giới phía Bắc – Tuyên bố rút quân và cơ bản rút xong",
+                location: "Toàn tuyến biên giới phía Bắc",
+                lat: 22.35, lng: 106.25, minSpanDeg: 6.8,
+                desc: "Ngày 5/3/1979, Trung Quốc tuyên bố rút quân. Ngày 6/3/1979 bắt đầu rút và đến ngày 18/3/1979 cơ bản rút xong khỏi biên giới nước ta.",
+                significance: "Khẳng định thắng lợi của cuộc chiến đấu bảo vệ biên giới phía Bắc của quân và dân Việt Nam.",
+                svgTitle: "Từ 5/3 đến 18/3/1979: Quân Trung Quốc rút khỏi biên giới phía Bắc",
+                svgType: "north_retreat",
+                arrows: [
+                    { type: "move", from: [21.45, 105.85], to: [22.25, 106.30], labelPos: 0.5, offset: [-0.35, -0.15], label: "Quân đội Việt Nam TIẾN TỚI kiểm soát, khôi phục tuyến biên giới" },
+                    { type: "retreat", from: [22.48, 103.97], to: [23.30, 103.75], labelPos: 0.55, offset: [0.32, -0.2], label: "6/3–18/3/1979: Quân Trung Quốc RÚT QUÂN khỏi hướng Lào Cai" },
+                    { type: "retreat", from: [21.88, 106.76], to: [22.75, 107.15], labelPos: 0.55, offset: [0.3, 0.25], label: "6/3–18/3/1979: Quân Trung Quốc RÚT QUÂN khỏi Lạng Sơn – Cao Bằng" }
+                ]
+            },
+            {
+                stt: 12, year: 1984, date: "28/4/1984 – Tháng 10/1989", front: "north", frontName: "Phía Bắc",
+                title: "Vị Xuyên, Hà Giang – Cuộc chiến đấu bảo vệ biên giới (1984–1989)",
+                location: "Vị Xuyên, tỉnh Hà Giang",
+                lat: 22.82, lng: 104.98, minSpanDeg: 3.6, isMemorial: true,
+                desc: "Từ ngày 28/4/1984, quân Trung Quốc tập trung tấn công Vị Xuyên (Hà Giang). Cuộc chiến đấu bảo vệ biên giới tại Vị Xuyên diễn ra quyết liệt và kết thúc vào tháng 10/1989 (mốc kết thúc chiến tranh biên giới phía Bắc).",
+                significance: "Giữ vững chủ quyền biên giới quốc gia tại mặt trận Vị Xuyên, khép lại cuộc chiến tranh biên giới phía Bắc vào tháng 10/1989.",
+                svgTitle: "Mặt trận Vị Xuyên, Hà Giang (28/4/1984 – Tháng 10/1989)",
+                svgType: "vixuyen_defense",
+                arrows: [
+                    { type: "attack", from: [23.22, 104.88], to: [22.88, 104.96], labelPos: 0.45, offset: [0.22, 0.0], label: "Từ 28/4/1984: Quân Trung Quốc tập trung TẤN CÔNG Vị Xuyên" },
+                    { type: "move", from: [22.55, 104.98], to: [22.82, 104.98], labelPos: 0.5, offset: [-0.24, 0.0], label: "Bộ đội Việt Nam TIẾN TỚI giữ vững trận địa đến tháng 10/1989" }
+                ]
+            },
+            {
+                stt: 13, year: 1988, date: "14/3/1988", front: "sea", frontName: "Biển Đông",
+                title: "Gạc Ma, Trường Sa – “Vòng tròn bất tử” bảo vệ cờ Tổ quốc",
+                location: "Gạc Ma – Cô Lin – Len Đao, quần đảo Trường Sa",
+                lat: 9.72, lng: 114.28, minSpanDeg: 8.5, isMemorial: true,
+                desc: "Ngày 14/3/1988, 64 chiến sĩ Hải quân hy sinh tại Gạc Ma – Cô Lin – Len Đao, nắm tay nhau tạo thành “Vòng tròn bất tử” bảo vệ cờ Tổ quốc. Khu tưởng niệm chiến sĩ Gạc Ma đặt ở Cam Hải Đông, Cam Lâm, Khánh Hòa.",
+                significance: "Biểu tượng bất diệt của tinh thần quyết tử bảo vệ chủ quyền biển đảo Tổ quốc trên quần đảo Trường Sa.",
+                svgTitle: "14/3/1988: 64 chiến sĩ Hải quân hy sinh tại Gạc Ma – “Vòng tròn bất tử”",
+                svgType: "gacma_circle",
+                arrows: [
+                    { type: "move", from: [11.90, 109.20], to: [9.78, 114.22], labelPos: 0.5, offset: [-0.42, -0.1], label: "Hải quân Việt Nam TIẾN TỚI bảo vệ chủ quyền tại Gạc Ma – Cô Lin – Len Đao" },
+                    { type: "attack", from: [10.55, 114.65], to: [9.72, 114.28], labelPos: 0.45, offset: [0.38, 0.1], label: "14/3/1988: Quân Trung Quốc TẤN CÔNG tại cụm đảo Gạc Ma" }
+                ]
+            },
+            {
+                stt: 14, year: 2012, date: "1988 – 2012 – Hiện nay", front: "sea", frontName: "Biển Đông",
+                title: "Cam Lâm, Khánh Hòa – Khu tưởng niệm chiến sĩ Gạc Ma & Thực thi chủ quyền",
+                location: "Cam Hải Đông, Cam Lâm, Khánh Hòa & Biển Đông",
+                lat: 12.0333, lng: 109.1833, minSpanDeg: 8.5, isMemorial: true,
+                desc: "Khu tưởng niệm chiến sĩ Gạc Ma được xây dựng tại Cam Hải Đông, Cam Lâm, Khánh Hòa. Cùng với Luật Biển Việt Nam (21/6/2012), Việt Nam kiên quyết, kiên trì thực thi và bảo vệ chủ quyền biển đảo phù hợp luật pháp quốc tế.",
+                significance: "Tri ân 64 chiến sĩ Gạc Ma và khẳng định ý chí bảo vệ chủ quyền biển đảo gắn liền với giữ vững hòa bình, ổn định.",
+                svgTitle: "Khu tưởng niệm chiến sĩ Gạc Ma tại Cam Hải Đông, Cam Lâm, Khánh Hòa",
+                svgType: "camlam_memorial",
+                arrows: [
+                    { type: "move", from: [12.0333, 109.1833], to: [10.60, 113.80], labelPos: 0.5, offset: [0.35, 0.0], label: "Từ đất liền Khánh Hòa TIẾN TỚI xây dựng, bảo vệ huyện đảo Trường Sa" }
+                ]
+            }
+        ];
+
+        /* 3. DỮ LIỆU 5 MỐC PHÁP LÝ BIỂN ĐÔNG (1977 - 2012) */
+        const LEGAL_MILESTONES = [
+            { date: "12/5/1977", title: "Tuyên bố của Chính phủ về các vùng biển Việt Nam", content: "Chính phủ ra Tuyên bố về lãnh hải, vùng tiếp giáp, vùng đặc quyền kinh tế và thềm lục địa.", note: "Văn bản pháp lý quan trọng đầu tiên sau khi đất nước thống nhất xác lập đầy đủ các vùng biển và thềm lục địa của Việt Nam." },
+            { date: "Năm 1982", title: "Thành lập huyện đảo Hoàng Sa, Trường Sa & Ký UNCLOS 1982", content: "Việt Nam thành lập huyện đảo Hoàng Sa và huyện đảo Trường Sa. Cùng năm Việt Nam là một trong những nước đầu tiên ký Công ước Luật Biển của Liên hợp quốc (UNCLOS 1982).", note: "Hoàn thiện bộ máy quản lý hành chính nhà nước đối với hai quần đảo và đồng hành cùng trật tự pháp lý quốc tế." },
+            { date: "Năm 1994", title: "Quốc gia thứ 63 phê chuẩn Công ước Luật Biển (UNCLOS 1982)", content: "Việt Nam là quốc gia thứ 63 phê chuẩn UNCLOS 1982 (trước khi Công ước có hiệu lực tháng 12/1994).", note: "Khẳng định cam kết nhất quán của Việt Nam trong việc tôn trọng và thực thi Công ước Luật Biển 1982." },
+            { date: "Năm 2007", title: "Thành lập thị trấn Trường Sa và 2 xã đảo Song Tử Tây, Sinh Tồn", content: "Thành lập thị trấn Trường Sa và 2 xã đảo Song Tử Tây, Sinh Tồn thuộc huyện đảo Trường Sa.", note: "Củng cố hệ thống hành chính dân sự, đưa dân ra đảo, xây dựng đèn biển, bia chủ quyền vững chắc." },
+            { date: "21/6/2012 (Hiệu lực 1/1/2013)", title: "Quốc hội thông qua Luật Biển Việt Nam", content: "Quốc hội thông qua Luật Biển Việt Nam ngày 21/6/2012, có hiệu lực từ 1/1/2013.", note: "Văn bản luật hoàn chỉnh quy định chế độ pháp lý các vùng biển, đảo và quần đảo Hoàng Sa, Trường Sa thuộc chủ quyền Việt Nam." }
+        ];
+
+        /* 4. HÌNH MINH HỌA SVG CHO TỪNG SỰ KIỆN */
+        function getEventSVGIllustration(event) {
+            const badgeColor = event.isMemorial ? "#A63A2F" : "#123B2F";
+            let customGraphic = '';
+            if (event.svgType === 'gacma_circle') {
+                customGraphic = `
+                    <circle cx="92" cy="82" r="36" fill="none" stroke="#C9A86A" stroke-width="2" stroke-dasharray="4,3"/>
+                    <circle cx="92" cy="82" r="24" fill="#A63A2F" stroke="#F7F2E7" stroke-width="2"/>
+                    <polygon points="92,66 96,76 107,76 98,82 101,93 92,86 83,93 86,82 77,76 88,76" fill="#fbbf24"/>
+                    <text x="92" y="132" text-anchor="middle" fill="#fbbf24" font-size="9.5" font-weight="bold">VÒNG TRÒN BẤT TỬ (64 CHIẾN SĨ)</text>`;
+            } else if (event.front === 'sea') {
+                customGraphic = `
+                    <path d="M 30 96 Q 60 88 92 96 T 154 96" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+                    <path d="M 30 108 Q 60 100 92 108 T 154 108" fill="none" stroke="#38bdf8" stroke-width="1.5"/>
+                    <polygon points="65,86 118,86 110,95 73,95" fill="#C9A86A"/>
+                    <rect x="88" y="60" width="3" height="26" fill="#F7F2E7"/>
+                    <rect x="91" y="60" width="22" height="13" fill="#dc2626"/>
+                    <circle cx="102" cy="66.5" r="3" fill="#fbbf24"/>
+                    <text x="92" y="130" text-anchor="middle" fill="#F7F2E7" font-size="9.5" font-weight="bold">CHỦ QUYỀN BIỂN ĐẢO VIỆT NAM</text>`;
+            } else if (event.front === 'north') {
+                customGraphic = `
+                    <polygon points="26,112 58,64 88,112" fill="#1e4638" stroke="#C9A86A" stroke-width="1.5"/>
+                    <polygon points="62,112 96,54 130,112" fill="#123B2F" stroke="#C9A86A" stroke-width="1.5"/>
+                    <polygon points="102,112 132,70 158,112" fill="#1e4638" stroke="#C9A86A" stroke-width="1.5"/>
+                    <circle cx="96" cy="54" r="11" fill="${badgeColor}" stroke="#F7F2E7" stroke-width="1.5"/>
+                    <text x="96" y="58" text-anchor="middle" fill="#F7F2E7" font-size="9" font-weight="bold">${event.stt}</text>
+                    <text x="92" y="130" text-anchor="middle" fill="#F7F2E7" font-size="9.5" font-weight="bold">PHÒNG TUYẾN BIÊN GIỚI PHÍA BẮC</text>`;
+            } else {
+                customGraphic = `
+                    <rect x="28" y="52" width="128" height="58" rx="6" fill="#164235" stroke="#C9A86A" stroke-width="1.2"/>
+                    <circle cx="92" cy="81" r="22" fill="${badgeColor}" stroke="#F7F2E7" stroke-width="2"/>
+                    <text x="92" y="86" text-anchor="middle" fill="#F7F2E7" font-size="14" font-weight="bold">STT ${event.stt}</text>
+                    <text x="92" y="128" text-anchor="middle" fill="#F7F2E7" font-size="9.5" font-weight="bold">MẶT TRẬN BIÊN GIỚI TÂY NAM</text>`;
+            }
+
+            return `
+            <div class="rounded-xl overflow-hidden border-2 border-gold/50 bg-[#0f2e24] text-cream shadow-inner">
+                <div class="px-3.5 py-2 bg-darkgreen border-b border-gold/30 flex justify-between items-center text-[11px]">
+                    <span class="font-bold text-gold">🖼️ SƠ ĐỒ TÁC CHIẾN &amp; MINH HỌA TRỰC QUAN</span>
+                    <span class="font-mono text-cream/80">${event.date}</span>
+                </div>
+                <svg viewBox="0 0 460 150" class="w-full h-32 md:h-36 block bg-gradient-to-br from-[#123B2F] via-[#17493a] to-[#0b261e]">
+                    <defs>
+                        <pattern id="grid-${event.stt}" width="22" height="22" patternUnits="userSpaceOnUse">
+                            <path d="M 22 0 L 0 0 0 22" fill="none" stroke="#C9A86A" stroke-width="0.35" stroke-opacity="0.22"/>
+                        </pattern>
+                        <marker id="arr-blue-${event.stt}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#3b82f6" /></marker>
+                        <marker id="arr-red-${event.stt}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#ef4444" /></marker>
+                        <marker id="arr-orange-${event.stt}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#f59e0b" /></marker>
+                    </defs>
+                    <rect width="460" height="150" fill="url(#grid-${event.stt})"/>
+                    <rect x="14" y="14" width="156" height="122" rx="8" fill="#0b261e" stroke="#C9A86A" stroke-width="1.2"/>
+                    <text x="92" y="32" text-anchor="middle" fill="#C9A86A" font-size="9.5" font-weight="bold">MẶT TRẬN: ${event.frontName.toUpperCase()}</text>${customGraphic}
+                    <rect x="182" y="14" width="264" height="122" rx="8" fill="#0b261e" fill-opacity="0.78" stroke="#C9A86A" stroke-width="1"/>
+                    <text x="194" y="33" fill="#C9A86A" font-size="10" font-weight="bold">CHÚ GIẢI MŨI TÊN TRÊN BẢN ĐỒ SỐ:</text>
+                    <line x1="196" y1="54" x2="252" y2="54" stroke="#3b82f6" stroke-width="3.2" marker-end="url(#arr-blue-${event.stt})"/>
+                    <text x="262" y="57" fill="#F7F2E7" font-size="10">Xanh dương: Quân ta TIẾN TỚI / Tiếp quản</text>
+                    <line x1="196" y1="83" x2="252" y2="83" stroke="#ef4444" stroke-width="3.2" marker-end="url(#arr-red-${event.stt})"/>
+                    <text x="262" y="86" fill="#F7F2E7" font-size="10">Đỏ: Đối phương TẤN CÔNG / Xâm lấn</text>
+                    <line x1="196" y1="112" x2="252" y2="112" stroke="#f59e0b" stroke-width="2.6" stroke-dasharray="5,3" marker-end="url(#arr-orange-${event.stt})"/>
+                    <text x="262" y="115" fill="#F7F2E7" font-size="10">Vàng cam: Đối phương THÁO CHẠY / Rút quân</text>
+                </svg>
+                <div class="px-3.5 py-1.5 bg-[#0b261e] text-[11px] text-gold/90 italic">${event.svgTitle}</div>
+            </div>`;
+        }
+
+        /* 5. ENGINE BẢN ĐỒ VECTOR MERCATOR THUẦN (SVG + HTML OVERLAY) */
+        const SVG_NS = "http://www.w3.org/2000/svg";
+        const PROJ_SCALE = 20;
+        const TOP_MERC_Y = Math.log(Math.tan(Math.PI / 4 + (30 * Math.PI) / 360)) * (180 / Math.PI);
+
+        function project(lat, lng) {
+            const clampedLat = Math.max(-85, Math.min(85, lat));
+            const rad = (clampedLat * Math.PI) / 180;
+            const mercY = Math.log(Math.tan(Math.PI / 4 + rad / 2)) * (180 / Math.PI);
+            return [(lng - 88) * PROJ_SCALE, (TOP_MERC_Y - mercY) * PROJ_SCALE];
+        }
+
+        function coordsToPathD(geometry) {
+            const ringToD = (ring) => ring.map((pt, i) => {
+                const [x, y] = project(pt[1], pt[0]);
+                return `${i === 0 ? 'M' : 'L'}${x.toFixed(2)},${y.toFixed(2)}`;
+            }).join(' ') + ' Z';
+
+            if (geometry.type === 'Polygon') {
+                return geometry.coordinates.map(ringToD).join(' ');
+            }
+            if (geometry.type === 'MultiPolygon') {
+                return geometry.coordinates.map(poly => poly.map(ringToD).join(' ')).join(' ');
+            }
+            return '';
+        }
+
+        const mapStage = document.getElementById('map-stage');
+        const mapSvg = document.getElementById('map-svg');
+        const svgGraticule = document.getElementById('svg-graticule');
+        const svgCountries = document.getElementById('svg-countries');
+        const svgArrows = document.getElementById('svg-arrows');
+        const mapOverlay = document.getElementById('map-overlay');
+        const mapTooltip = document.getElementById('map-tooltip');
+
+        let viewBox = { x: 0, y: 0, w: 1000, h: 750 };
+        let animFrameId = null;
+        let isVietnamZoomMode = false;
+        let currentFrontFilter = 'all';
+        let currentMaxYear = 2012;
+        let currentSelectedSTT = null;
+        let showArrowTextLabels = true;
+        let legendVisible = true;
+        let simTimer = null;
+        let overlayItems = [];
+        let countryPathMap = {};
+        let didDragMove = false;
+
+        function getStageSize() {
+            return {
+                w: Math.max(300, mapStage.clientWidth || 800),
+                h: Math.max(300, mapStage.clientHeight || 600)
+            };
+        }
+
+        function computeBoxForGeoBounds(south, west, north, east, padPx = 30) {
+            const [x1, y1] = project(north, west);
+            const [x2, y2] = project(south, east);
+            const minX = Math.min(x1, x2), maxX = Math.max(x1, x2);
+            const minY = Math.min(y1, y2), maxY = Math.max(y1, y2);
+            const sz = getStageSize();
+            const usableW = Math.max(120, sz.w - padPx * 2);
+            const usableH = Math.max(120, sz.h - padPx * 2 - 36); // trừ nhẹ phần banner phía trên
+            const scale = Math.max((maxX - minX) / usableW, (maxY - minY) / usableH);
+            const w = sz.w * scale;
+            const h = sz.h * scale;
+            const cx = (minX + maxX) / 2;
+            const cy = (minY + maxY) / 2 - 14 * scale;
+            return { x: cx - w / 2, y: cy - h / 2, w, h };
+        }
+
+        function applyViewBox(vb) {
+            viewBox = vb;
+            mapSvg.setAttribute(
+                'viewBox',
+                `${vb.x.toFixed(2)} ${vb.y.toFixed(2)} ${vb.w.toFixed(2)} ${vb.h.toFixed(2)}`
+            );
+            updateOverlayPositions();
+        }
+
+        function animateToViewBox(target, duration = 550) {
+            if (animFrameId) cancelAnimationFrame(animFrameId);
+            if (!duration) {
+                applyViewBox(target);
+                return;
+            }
+            const start = { ...viewBox };
+            const t0 = performance.now();
+            function tick(now) {
+                const p = Math.min(1, (now - t0) / duration);
+                const e = 1 - Math.pow(1 - p, 3);
+                applyViewBox({
+                    x: start.x + (target.x - start.x) * e,
+                    y: start.y + (target.y - start.y) * e,
+                    w: start.w + (target.w - start.w) * e,
+                    h: start.h + (target.h - start.h) * e
+                });
+                if (p < 1) {
+                    animFrameId = requestAnimationFrame(tick);
+                } else {
+                    animFrameId = null;
+                }
+            }
+            animFrameId = requestAnimationFrame(tick);
+        }
+
+        function geoToScreen(lat, lng) {
+            const [sx, sy] = project(lat, lng);
+            const sz = getStageSize();
+            return [
+                ((sx - viewBox.x) / viewBox.w) * sz.w,
+                ((sy - viewBox.y) / viewBox.h) * sz.h
+            ];
+        }
+
+        function updateOverlayPositions() {
+            overlayItems.forEach(item => {
+                const [px, py] = geoToScreen(item.lat, item.lng);
+                item.el.style.left = px.toFixed(1) + 'px';
+                item.el.style.top = py.toFixed(1) + 'px';
+                if (item.rotateFrom) {
+                    const [x1, y1] = geoToScreen(item.rotateFrom[0], item.rotateFrom[1]);
+                    const angleDeg = Math.atan2(px - x1, -(py - y1)) * (180 / Math.PI);
+                    item.el.style.transform = `translate(-50%, -50%) rotate(${angleDeg.toFixed(1)}deg)`;
+                }
+            });
+        }
+
+        function zoomMapBy(factor, clientX, clientY) {
+            if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+            const minW = 35, maxW = 1600;
+            const newW = Math.max(minW, Math.min(maxW, viewBox.w * factor));
+            const ratio = newW / viewBox.w;
+            const newH = viewBox.h * ratio;
+            let anchorX = 0.5, anchorY = 0.5;
+            if (typeof clientX === 'number' && typeof clientY === 'number') {
+                const rect = mapStage.getBoundingClientRect();
+                anchorX = (clientX - rect.left) / rect.width;
+                anchorY = (clientY - rect.top) / rect.height;
+            }
+            const focusSvgX = viewBox.x + viewBox.w * anchorX;
+            const focusSvgY = viewBox.y + viewBox.h * anchorY;
+            applyViewBox({
+                x: focusSvgX - newW * anchorX,
+                y: focusSvgY - newH * anchorY,
+                w: newW,
+                h: newH
+            });
+        }
+
+        /* Vẽ lưới kinh tuyến - vĩ tuyến & các đa giác quốc gia một lần vào SVG */
+        function initStaticVectorMap() {
+            svgGraticule.innerHTML = '';
+            for (let lat = -15; lat <= 30; lat += 5) {
+                const [x1, y1] = project(lat, 80);
+                const [x2, y2] = project(lat, 150);
+                const line = document.createElementNS(SVG_NS, 'line');
+                line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+                line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+                line.setAttribute('stroke', '#ffffff');
+                line.setAttribute('stroke-opacity', '0.4');
+                line.setAttribute('stroke-width', '1');
+                line.setAttribute('stroke-dasharray', '4 6');
+                line.setAttribute('vector-effect', 'non-scaling-stroke');
+                svgGraticule.appendChild(line);
+            }
+            for (let lng = 85; lng <= 145; lng += 5) {
+                const [x1, y1] = project(-15, lng);
+                const [x2, y2] = project(30, lng);
+                const line = document.createElementNS(SVG_NS, 'line');
+                line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+                line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+                line.setAttribute('stroke', '#ffffff');
+                line.setAttribute('stroke-opacity', '0.4');
+                line.setAttribute('stroke-width', '1');
+                line.setAttribute('stroke-dasharray', '4 6');
+                line.setAttribute('vector-effect', 'non-scaling-stroke');
+                svgGraticule.appendChild(line);
+            }
+
+            svgCountries.innerHTML = '';
+            countryPathMap = {};
+            const sortedFeatures = [...SEA_GEOJSON.features].sort((a, b) => (a.properties.order || 0) - (b.properties.order || 0));
+            sortedFeatures.forEach(feat => {
+                const p = feat.properties;
+                const path = document.createElementNS(SVG_NS, 'path');
+                path.setAttribute('d', coordsToPathD(feat.geometry));
+                path.setAttribute('vector-effect', 'non-scaling-stroke');
+                path.setAttribute('stroke-linejoin', 'round');
+                path.setAttribute('class', p.is_sea ? 'map-country sea-clickable' : 'map-country');
+                path.addEventListener('click', () => {
+                    if (didDragMove) return;
+                    if (p.iso === 'VNM') focusVietnamBattleMode(currentSelectedSTT || 1);
+                    else if (p.is_sea) showCountryOverviewInPanel(p);
+                });
+                svgCountries.appendChild(path);
+                countryPathMap[p.iso] = { path, props: p };
+            });
+            updateCountryStyles();
+        }
+
+        function updateCountryStyles() {
+            Object.values(countryPathMap).forEach(({ path, props: p }) => {
+                if (p.iso === 'VNM') {
+                    if (isVietnamZoomMode) {
+                        path.setAttribute('fill', '#FFFFFF');
+                        path.setAttribute('fill-opacity', '0.98');
+                        path.setAttribute('stroke', '#123B2F');
+                        path.setAttribute('stroke-width', '2.4');
+                    } else {
+                        path.setAttribute('fill', '#dc2626');
+                        path.setAttribute('fill-opacity', '0.95');
+                        path.setAttribute('stroke', '#111827');
+                        path.setAttribute('stroke-width', '1.8');
+                    }
+                } else {
+                    path.setAttribute('fill', p.color);
+                    path.setAttribute('fill-opacity', isVietnamZoomMode ? '0.45' : '0.92');
+                    path.setAttribute('stroke', '#1e293b');
+                    path.setAttribute('stroke-width', '1.2');
+                }
+            });
+        }
+
+        function getFilteredEvents() {
+            return EVENTS_DATA.filter(ev =>
+                (currentFrontFilter === 'all' || ev.front === currentFrontFilter) && ev.year <= currentMaxYear
+            );
+        }
+
+        /* Vẽ toàn bộ nhãn, ghim STT, mũi tên chiến thuật */
+        function rebuildMapOverlays() {
+            mapOverlay.innerHTML = '';
+            svgArrows.innerHTML = '';
+            overlayItems = [];
+            mapTooltip.style.display = 'none';
+
+            const addOverlay = (lat, lng, el, rotateFrom = null) => {
+                el.style.position = 'absolute';
+                mapOverlay.appendChild(el);
+                overlayItems.push({ lat, lng, el, rotateFrom });
+            };
+
+            // 1. Tên các vùng biển
+            const seas = [
+                { lat: 13.8, lng: 113.5, text: "BIỂN ĐÔNG" },
+                { lat: 9.2, lng: 101.6, text: "VỊNH THÁI LAN" },
+                { lat: 18.6, lng: 107.3, text: "VỊNH BẮC BỘ" },
+                { lat: 14.5, lng: 131.5, text: "THÁI BÌNH DƯƠNG" },
+                { lat: -4.0, lng: 94.5, text: "ẤN ĐỘ DƯƠNG" }
+            ];
+            seas.forEach(s => {
+                const el = document.createElement('div');
+                el.style.cssText = "transform:translate(-50%,-50%); font-size:11px; font-weight:700; font-style:italic; letter-spacing:2px; color:#1d5b79; opacity:0.62; white-space:nowrap; pointer-events:none;";
+                el.textContent = s.text;
+                addOverlay(s.lat, s.lng, el);
+            });
+
+            // 2. Tên quốc gia & Thủ đô (★)
+            SEA_GEOJSON.features.forEach(feat => {
+                const p = feat.properties;
+                if (p.is_sea) {
+                    if (!(isVietnamZoomMode && p.iso === 'VNM')) {
+                        const lbl = document.createElement('div');
+                        lbl.style.cssText = "transform:translate(-50%,-50%); text-align:center; white-space:nowrap; pointer-events:none;";
+                        lbl.innerHTML = `
+                            <div style="font-weight:800; font-size:${p.iso === 'VNM' ? '13px' : '11px'}; color:#111827; text-shadow:0 0 4px #fff, 0 0 6px #fff; letter-spacing:0.3px;">${p.name_vi.toUpperCase()}</div>
+                            <div style="font-size:9.5px; font-weight:700; color:#1f2937; text-shadow:0 0 3px #fff;">(${p.name_en})</div>`;
+                        addOverlay(p.label_lat, p.label_lng, lbl);
+                    }
+                    if (!isVietnamZoomMode) {
+                        const cap = document.createElement('div');
+                        cap.style.cssText = "transform:translate(-8px,-50%); display:inline-flex; align-items:center; gap:3px; white-space:nowrap; cursor:pointer; pointer-events:auto; z-index:40;";
+                        cap.innerHTML = `
+                            <span style="display:inline-flex; width:16px; height:16px; border-radius:50%; background:#111827; color:#fbbf24; font-size:10px; align-items:center; justify-content:center; border:1.5px solid #fff; box-shadow:0 1px 4px rgba(0,0,0,0.45);">★</span>
+                            <span style="background:rgba(255,255,255,0.92); color:#111827; font-size:10px; font-weight:700; padding:1px 5px; border-radius:4px; border:1px solid #9ca3af; box-shadow:0 1px 2px rgba(0,0,0,0.2);">${p.capital}</span>`;
+                        cap.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            if (p.iso === 'VNM') focusVietnamBattleMode(currentSelectedSTT || 1);
+                            else showCountryOverviewInPanel(p);
+                        });
+                        addOverlay(p.cap_lat, p.cap_lng, cap);
+                    }
+                } else if (p.label_lat) {
+                    const sur = document.createElement('div');
+                    sur.style.cssText = "transform:translate(-50%,-50%); white-space:nowrap; font-size:10.5px; font-weight:700; color:#4b5563; text-shadow:0 0 3px #fff; pointer-events:none;";
+                    sur.textContent = p.name_vi.toUpperCase();
+                    addOverlay(p.label_lat, p.label_lng, sur);
+                }
+            });
+
+            // 3. Khi phóng to Việt Nam: Nhãn 6 tỉnh biên giới phía Bắc + Hoàng Sa & Trường Sa
+            if (isVietnamZoomMode) {
+                const strategicLabels = [
+                    { lat: 22.38, lng: 103.32, text: "LAI CHÂU (Phong Thổ)" },
+                    { lat: 22.48, lng: 103.97, text: "LÀO CAI" },
+                    { lat: 22.82, lng: 104.98, text: "HÀ GIANG (Vị Xuyên)" },
+                    { lat: 22.66, lng: 106.25, text: "CAO BẰNG" },
+                    { lat: 21.85, lng: 106.76, text: "LẠNG SƠN" },
+                    { lat: 21.52, lng: 107.96, text: "QUẢNG NINH (Móng Cái)" },
+                    { lat: 16.65, lng: 112.00, text: "QUẦN ĐẢO HOÀNG SA (VIỆT NAM)", isSea: true },
+                    { lat: 10.45, lng: 114.20, text: "QUẦN ĐẢO TRƯỜNG SA (VIỆT NAM)", isSea: true }
+                ];
+                strategicLabels.forEach(lbl => {
+                    const el = document.createElement('div');
+                    el.style.cssText = `transform:translate(-50%,-50%); white-space:nowrap; font-size:${lbl.isSea ? '10.5px' : '9.5px'}; font-weight:800; color:${lbl.isSea ? '#123B2F' : '#7f1d1d'}; background:${lbl.isSea ? 'rgba(247,242,231,0.95)' : 'rgba(255,255,255,0.92)'}; padding:2px 7px; border-radius:4px; border:1px solid ${lbl.isSea ? '#C9A86A' : '#fca5a5'}; box-shadow:0 1px 3px rgba(0,0,0,0.18); pointer-events:none; z-index:25;`;
+                    el.textContent = lbl.text;
+                    addOverlay(lbl.lat, lbl.lng, el);
+                });
+
+                // 4. Mũi tên chiến thuật của sự kiện đang chọn
+                if (currentSelectedSTT) {
+                    const activeEv = EVENTS_DATA.find(item => item.stt === currentSelectedSTT);
+                    if (activeEv && activeEv.arrows) {
+                        activeEv.arrows.forEach(arr => {
+                            let color = '#1d4ed8', actionTag = 'TIẾN TỚI', dash = '12 7';
+                            if (arr.type === 'attack') { color = '#dc2626'; actionTag = 'TẤN CÔNG'; dash = '10 6'; }
+                            else if (arr.type === 'retreat') { color = '#d97706'; actionTag = 'RÚT QUÂN / THÁO CHẠY'; dash = '6 7'; }
+
+                            const [x1, y1] = project(arr.from[0], arr.from[1]);
+                            const [x2, y2] = project(arr.to[0], arr.to[1]);
+                            const line = document.createElementNS(SVG_NS, 'line');
+                            line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+                            line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+                            line.setAttribute('stroke', color);
+                            line.setAttribute('stroke-width', '4');
+                            line.setAttribute('stroke-dasharray', dash);
+                            line.setAttribute('stroke-linecap', 'round');
+                            line.setAttribute('vector-effect', 'non-scaling-stroke');
+                            line.setAttribute('class', 'tactical-line-animated');
+                            svgArrows.appendChild(line);
+
+                            // Đầu mũi tên xoay chuẩn góc màn hình
+                            const head = document.createElement('div');
+                            head.style.cssText = "width:22px; height:22px; display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:60;";
+                            head.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2 L21 20 L12 16 L3 20 Z" fill="${color}" stroke="#ffffff" stroke-width="1.6"/></svg>`;
+                            addOverlay(arr.to[0], arr.to[1], head, arr.from);
+
+                            // Nhãn mô tả mũi tên
+                            if (showArrowTextLabels) {
+                                const t = arr.labelPos || 0.5;
+                                const off = arr.offset || [0, 0];
+                                const lblLat = arr.from[0] + (arr.to[0] - arr.from[0]) * t + off[0];
+                                const lblLng = arr.from[1] + (arr.to[1] - arr.from[1]) * t + off[1];
+                                const badge = document.createElement('div');
+                                badge.style.cssText = `transform:translate(-50%,-50%); white-space:nowrap; background:${color}; color:#ffffff; font-size:10px; font-weight:700; padding:3px 9px; border-radius:999px; border:1.5px solid #ffffff; box-shadow:0 2px 6px rgba(0,0,0,0.35); pointer-events:none; z-index:70;`;
+                                badge.textContent = `[${actionTag}] ${arr.label}`;
+                                addOverlay(lblLat, lblLng, badge);
+                            }
+                        });
+                    }
+                }
+
+                // 5. Các điểm ghim STT 1 -> 14
+                const filtered = getFilteredEvents();
+                filtered.forEach(ev => {
+                    const isSelected = (currentSelectedSTT === ev.stt);
+                    let bg = '#123B2F';
+                    if (ev.isMemorial) bg = '#A63A2F';
+                    else if (ev.front === 'north') bg = '#9a6b26';
+                    const size = isSelected ? 34 : 28;
+
+                    const pin = document.createElement('button');
+                    pin.type = 'button';
+                    pin.className = isSelected ? 'stt-pin stt-active' : 'stt-pin';
+                    pin.style.cssText = `width:${size}px; height:${size}px; background-color:${bg}; border:${isSelected ? '3px solid #fbbf24' : '2px solid #F7F2E7'}; font-size:${isSelected ? '13.5px' : '11.5px'}; z-index:${isSelected ? 900 : 120};`;
+                    pin.textContent = ev.stt;
+                    pin.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        selectEventBySTT(ev.stt, true);
+                    });
+                    pin.addEventListener('mouseenter', () => {
+                        const [px, py] = geoToScreen(ev.lat, ev.lng);
+                        mapTooltip.innerHTML = `<strong>STT ${ev.stt} (${ev.date}):</strong> ${ev.title}`;
+                        mapTooltip.style.left = px + 'px';
+                        mapTooltip.style.top = (py - 12) + 'px';
+                        mapTooltip.style.display = 'block';
+                    });
+                    pin.addEventListener('mouseleave', () => {
+                        mapTooltip.style.display = 'none';
+                    });
+                    addOverlay(ev.lat, ev.lng, pin);
+                });
+            }
+
+            updateOverlayPositions();
+        }
+
+        function fitCurrentMapView(animate = true) {
+            const dur = animate ? 520 : 0;
+            if (currentSelectedSTT && isVietnamZoomMode) {
+                const ev = EVENTS_DATA.find(item => item.stt === currentSelectedSTT);
+                if (ev) {
+                    let minLat = ev.lat, maxLat = ev.lat, minLng = ev.lng, maxLng = ev.lng;
+                    (ev.arrows || []).forEach(a => {
+                        minLat = Math.min(minLat, a.from[0], a.to[0]);
+                        maxLat = Math.max(maxLat, a.from[0], a.to[0]);
+                        minLng = Math.min(minLng, a.from[1], a.to[1]);
+                        maxLng = Math.max(maxLng, a.from[1], a.to[1]);
+                    });
+                    const span = Math.max(ev.minSpanDeg || 5, (maxLng - minLng) * 1.45, (maxLat - minLat) * 1.45);
+                    const cLat = (minLat + maxLat) / 2;
+                    const cLng = (minLng + maxLng) / 2;
+                    animateToViewBox(computeBoxForGeoBounds(cLat - span * 0.45, cLng - span * 0.55, cLat + span * 0.45, cLng + span * 0.55, 36), dur);
+                    return;
+                }
+            }
+            if (isVietnamZoomMode) {
+                animateToViewBox(computeBoxForGeoBounds(8.0, 101.8, 23.8, 115.6, 28), dur);
+            } else {
+                animateToViewBox(computeBoxForGeoBounds(-11.2, 92.2, 24.4, 141.5, 22), dur);
+            }
+        }
+
+        function toggleLegendBox() {
+            legendVisible = !legendVisible;
+            const box = document.getElementById('map-legend-box');
+            const btn = document.getElementById('legend-toggle-btn');
+            box.classList.toggle('hidden', !legendVisible);
+            btn.innerText = legendVisible ? '📋 Ẩn chú giải' : '📋 Hiện chú giải';
+        }
+
+        function toggleArrowLabels() {
+            showArrowTextLabels = !showArrowTextLabels;
+            document.getElementById('toggle-arrow-label-btn').innerText = showArrowTextLabels
+                ? "🏷️ Nhãn mũi tên: Bật"
+                : "🏷️ Nhãn mũi tên: Tắt";
+            rebuildMapOverlays();
+        }
+
+        /* 6. CHUYỂN ĐỔI GIỮA 2 CHẾ ĐỘ: ĐÔNG NAM Á & VIỆT NAM */
+        function setASEANPoliticalMode(animate = true) {
+            stopSimulation();
+            isVietnamZoomMode = false;
+            currentSelectedSTT = null;
+
+            document.getElementById('mode-asean-btn').className = "px-3.5 py-2 rounded-lg text-xs md:text-sm font-bold bg-forest text-gold border-2 border-forest shadow transition";
+            document.getElementById('mode-vn-btn').className = "px-3.5 py-2 rounded-lg text-xs md:text-sm font-bold bg-white text-forest border-2 border-forest/30 hover:border-forest transition";
+            document.getElementById('legend-mode-tag').innerText = "Bản đồ Chính trị ĐNA";
+            document.getElementById('detail-stt-badge').innerText = "Toàn cảnh Đông Nam Á";
+            document.getElementById('map-mode-banner').innerHTML = `💡 <strong>Chế độ Bản đồ Chính trị Đông Nam Á:</strong> Nhấn trực tiếp vào lãnh thổ <strong>Việt Nam (màu đỏ)</strong> để phóng to, chuyển nền Việt Nam sang màu trắng và mở 14 điểm chiến sự!`;
+
+            updateCountryStyles();
+            rebuildMapOverlays();
+            renderSTTQuickBar();
+            fitCurrentMapView(animate);
+
+            document.getElementById('event-panel-content').innerHTML = `
+                <div class="bg-white p-4 md:p-5 rounded-xl border-2 border-gold/50 space-y-3.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="px-3 py-1 rounded-full bg-forest text-gold text-xs font-bold uppercase">Bản đồ chính trị khu vực</span>
+                        <span class="text-xs font-mono font-bold text-brick">11 Quốc gia Đông Nam Á</span>
+                    </div>
+                    <h4 class="font-serif font-bold text-xl md:text-2xl text-forest">Bản Đồ Chính Trị Đông Nam Á &amp; Vị Trí Của Việt Nam</h4>
+                    <p class="text-sm text-forest/90 leading-relaxed">
+                        Toàn bộ 11 quốc gia Đông Nam Á được vẽ đầy đủ biên giới lãnh thổ, tô màu phân biệt từng quốc gia kèm vị trí Thủ đô (★). Lãnh thổ <strong>Việt Nam</strong> được tô <strong>màu đỏ</strong> nổi bật.
+                    </p>
+                    <div class="p-3.5 rounded-xl bg-brick/10 border-l-4 border-brick text-sm text-forest space-y-1">
+                        <div class="font-bold text-brick">👉 Thao tác tương tác trực tiếp:</div>
+                        <p>Hãy <strong>bấm chuột vào lãnh thổ màu đỏ của Việt Nam</strong> trên bản đồ (hoặc bấm vào nút <strong>STT 1 → 14</strong> phía trên) để tự động phóng to vào Việt Nam: <strong>lớp màu đỏ sẽ biến mất, chừa lại nền trắng</strong> cùng 14 điểm chiến sự bảo vệ Tổ quốc từ sau tháng 4/1975.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+                        <div class="p-2 rounded bg-cream border border-gold/40"><strong>Việt Nam:</strong> Thủ đô Hà Nội</div>
+                        <div class="p-2 rounded bg-cream border border-gold/40"><strong>Lào:</strong> Thủ đô Viêng Chăn</div>
+                        <div class="p-2 rounded bg-cream border border-gold/40"><strong>Cam-pu-chia:</strong> Thủ đô Phnôm Pênh</div>
+                        <div class="p-2 rounded bg-cream border border-gold/40"><strong>Thái Lan:</strong> Thủ đô Băng Cốc</div>
+                        <div class="p-2 rounded bg-cream border border-gold/40"><strong>Myanmar:</strong> Thủ đô Naypyidaw</div>
+                        <div class="p-2 rounded bg-cream border border-gold/40"><strong>Malaysia:</strong> Thủ đô Kuala Lumpur</div>
+                        <div class="p-2 rounded bg-cream border border-gold/40"><strong>Singapore:</strong> Thủ đô Singapore</div>
+                        <div class="p-2 rounded bg-cream border border-gold/40"><strong>Brunei:</strong> Bandar Seri Begawan</div>
+                        <div class="p-2 rounded bg-cream border border-gold/40"><strong>Indonesia:</strong> Thủ đô Jakarta</div>
+                        <div class="p-2 rounded bg-cream border border-gold/40"><strong>Philippines:</strong> Thủ đô Manila</div>
+                        <div class="p-2 rounded bg-cream border border-gold/40 col-span-2"><strong>Đông Timor (East Timor):</strong> Thủ đô Dili</div>
+                    </div>
+                </div>`;
+        }
+
+        function focusVietnamBattleMode(initialSTT = 1) {
+            isVietnamZoomMode = true;
+            document.getElementById('mode-vn-btn').className = "px-3.5 py-2 rounded-lg text-xs md:text-sm font-bold bg-forest text-gold border-2 border-forest shadow transition";
+            document.getElementById('mode-asean-btn').className = "px-3.5 py-2 rounded-lg text-xs md:text-sm font-bold bg-white text-forest border-2 border-forest/30 hover:border-forest transition";
+            document.getElementById('legend-mode-tag').innerText = "Việt Nam (Nền trắng)";
+            document.getElementById('map-mode-banner').innerHTML = `★ <strong>Chế độ Chiến sự Việt Nam:</strong> Màu đỏ của Việt Nam đã chuyển sang <strong>nền trắng</strong>. Bấm vào các số <strong>STT 1 → 14</strong> trên bản đồ để xem diễn biến, sơ đồ và mũi tên quân sự!`;
+
+            updateCountryStyles();
+            if (initialSTT) {
+                selectEventBySTT(initialSTT, true);
+            } else {
+                rebuildMapOverlays();
+                renderSTTQuickBar();
+                fitCurrentMapView(true);
+            }
+        }
+
+        function showCountryOverviewInPanel(p) {
+            document.getElementById('detail-stt-badge').innerText = `Quốc gia: ${p.name_vi}`;
+            document.getElementById('event-panel-content').innerHTML = `
+                <div class="bg-white p-5 rounded-xl border-2 border-gold/50 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-3 py-1 rounded-full text-white text-xs font-bold" style="background:${p.color}; text-shadow:0 1px 2px rgba(0,0,0,0.45);">${p.name_en}</span>
+                        <span class="text-xs font-mono font-bold text-forest/70">Đông Nam Á</span>
+                    </div>
+                    <div>
+                        <h4 class="font-serif font-bold text-2xl text-forest">${p.name_vi}</h4>
+                        <p class="text-sm text-forest/85 mt-1"><strong>Thủ đô:</strong> ★ ${p.capital}</p>
+                    </div>
+                    <p class="text-sm text-forest/90 leading-relaxed">
+                        Quốc gia thuộc khu vực Đông Nam Á trên bản đồ chính trị khu vực. Để theo dõi diễn biến 14 sự kiện lịch sử trong cuộc đấu tranh bảo vệ Tổ quốc Việt Nam từ sau tháng 4/1975, hãy chuyển sang chế độ phóng to Việt Nam.
+                    </p>
+                    <button onclick="focusVietnamBattleMode(1)" class="w-full px-4 py-2.5 rounded-lg bg-forest text-gold font-bold text-sm hover:bg-forest/90 transition shadow">
+                        ★ Phóng to Việt Nam &amp; Mở 14 điểm chiến sự
+                    </button>
+                </div>`;
+        }
+
+        /* 7. THANH STT 1 -> 14, CHI TIẾT SỰ KIỆN, BỘ LỌC & MÔ PHỎNG TUYẾN TÍNH */
+        function renderSTTQuickBar() {
+            const bar = document.getElementById('stt-bar');
+            if (!bar) return;
+            const visibleSTTs = new Set(getFilteredEvents().map(e => e.stt));
+            bar.innerHTML = EVENTS_DATA.map(ev => {
+                const isActive = currentSelectedSTT === ev.stt;
+                const isVisible = visibleSTTs.has(ev.stt);
+                let cls = "py-1.5 rounded-lg text-xs font-extrabold border transition ";
+                if (isActive) {
+                    cls += "bg-brick text-cream border-gold ring-2 ring-gold shadow-md scale-[1.03]";
+                } else if (!isVisible) {
+                    cls += "bg-cream/50 text-forest/35 border-gold/20 opacity-60 hover:opacity-100";
+                } else if (ev.isMemorial) {
+                    cls += "bg-brick/15 text-brick border-brick/40 hover:bg-brick hover:text-cream";
+                } else {
+                    cls += "bg-white text-forest border-gold/50 hover:bg-forest hover:text-gold";
+                }
+                return `<button type="button" onclick="selectEventBySTT(${ev.stt}, true)" title="STT ${ev.stt}: ${ev.title}" class="${cls}">${ev.stt}</button>`;
+            }).join('');
+        }
+
+        function selectEventBySTT(stt, zoomToEvent = true) {
+            const ev = EVENTS_DATA.find(item => item.stt === stt);
+            if (!ev) return;
+
+            // Nếu sự kiện đang bị ẩn bởi bộ lọc hiện tại, tự động mở rộng bộ lọc để hiển thị
+            if (currentFrontFilter !== 'all' && ev.front !== currentFrontFilter) {
+                currentFrontFilter = 'all';
+                updateFrontFilterButtons();
+            }
+            if (ev.year > currentMaxYear) {
+                currentMaxYear = ev.year;
+                const slider = document.getElementById('year-slider');
+                if (slider) slider.value = currentMaxYear;
+                updateYearLabel();
+            }
+
+            if (!isVietnamZoomMode) {
+                isVietnamZoomMode = true;
+                document.getElementById('mode-vn-btn').className = "px-3.5 py-2 rounded-lg text-xs md:text-sm font-bold bg-forest text-gold border-2 border-forest shadow transition";
+                document.getElementById('mode-asean-btn').className = "px-3.5 py-2 rounded-lg text-xs md:text-sm font-bold bg-white text-forest border-2 border-forest/30 hover:border-forest transition";
+                document.getElementById('legend-mode-tag').innerText = "Việt Nam (Nền trắng)";
+                document.getElementById('map-mode-banner').innerHTML = `★ <strong>Chế độ Chiến sự Việt Nam:</strong> Đang xem <strong>STT ${ev.stt}</strong> – ${ev.title}`;
+                updateCountryStyles();
+            } else {
+                document.getElementById('map-mode-banner').innerHTML = `★ <strong>STT ${ev.stt} (${ev.date}):</strong> ${ev.title}`;
+            }
+
+            currentSelectedSTT = ev.stt;
+            document.getElementById('detail-stt-badge').innerText = `STT ${ev.stt} / 14 • ${ev.frontName}`;
+            document.getElementById('sim-indicator').innerText = `STT ${ev.stt}/14`;
+
+            const arrowListHtml = (ev.arrows || []).map(arr => {
+                let badgeBg = 'bg-[#1d4ed8]', tag = 'TIẾN TỚI';
+                if (arr.type === 'attack') { badgeBg = 'bg-[#dc2626]'; tag = 'TẤN CÔNG'; }
+                else if (arr.type === 'retreat') { badgeBg = 'bg-[#d97706]'; tag = 'RÚT QUÂN'; }
+                return `
+                    <li class="flex items-start gap-2 text-xs text-forest/90 bg-cream/80 p-2 rounded-lg border border-gold/30">
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold text-white shrink-0 ${badgeBg}">${tag}</span>
+                        <span>${arr.label}</span>
+                    </li>`;
+            }).join('');
+
+            const memorialTag = ev.isMemorial
+                ? `<span class="px-2.5 py-0.5 rounded-full bg-brick text-cream text-[11px] font-bold">🕯️ Điểm hy sinh / tưởng niệm</span>`
+                : `<span class="px-2.5 py-0.5 rounded-full bg-forest text-gold text-[11px] font-bold">${ev.frontName}</span>`;
+
+            document.getElementById('event-panel-content').innerHTML = `
+                <div class="bg-white p-4 rounded-xl border-2 border-gold/50 space-y-3 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        ${memorialTag}
+                        <span class="text-xs font-mono font-bold text-brick">${ev.date}</span>
+                    </div>
+                    <div>
+                        <h4 class="font-serif font-bold text-lg md:text-xl text-forest leading-snug">STT ${ev.stt}: ${ev.title}</h4>
+                        <div class="text-xs text-forest/75 font-semibold mt-1">📍 Địa điểm: ${ev.location}</div>
+                    </div>
+                    ${getEventSVGIllustration(ev)}
+                    <div class="p-3 rounded-lg bg-cream border-l-4 border-forest text-sm text-forest/95 leading-relaxed">
+                        <strong>Diễn biến chính:</strong> ${ev.desc}
+                    </div>
+                    <div class="p-3 rounded-lg bg-gold/15 border-l-4 border-gold text-xs md:text-sm text-forest leading-relaxed">
+                        <strong>Ý nghĩa lịch sử:</strong> ${ev.significance}
+                    </div>
+                    ${arrowListHtml ? `
+                    <div class="space-y-1.5">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-forest/75">Các mũi tên quân sự trên bản đồ:</div>
+                        <ul class="space-y-1.5">${arrowListHtml}</ul>
+                    </div>` : ''}
+                </div>`;
+
+            rebuildMapOverlays();
+            renderSTTQuickBar();
+            if (zoomToEvent) fitCurrentMapView(true);
+        }
+
+        function acknowledgeEvent() {
+            stopSimulation();
+            isVietnamZoomMode = true;
+            currentSelectedSTT = null;
+            updateCountryStyles();
+            rebuildMapOverlays();
+            renderSTTQuickBar();
+            fitCurrentMapView(true);
+
+            document.getElementById('detail-stt-badge').innerText = "Toàn cảnh Việt Nam (14 STT)";
+            document.getElementById('sim-indicator').innerText = "Toàn Việt Nam";
+            document.getElementById('map-mode-banner').innerHTML = `★ <strong>Toàn cảnh Việt Nam (Nền trắng):</strong> Bấm vào bất kỳ số <strong>STT 1 → 14</strong> nào trên bản đồ để phóng to xem diễn biến và mũi tên tác chiến.`;
+
+            const filtered = getFilteredEvents();
+            document.getElementById('event-panel-content').innerHTML = `
+                <div class="bg-white p-4 rounded-xl border-2 border-gold/50 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2.5 py-1 rounded-full bg-forest text-gold text-xs font-bold">Tổng quan Việt Nam</span>
+                        <span class="text-xs font-mono font-bold text-brick">Hiển thị ${filtered.length}/14 điểm</span>
+                    </div>
+                    <h4 class="font-serif font-bold text-xl text-forest">14 Điểm Chiến Sự Bảo Vệ Tổ Quốc (1975 – 2012)</h4>
+                    <p class="text-sm text-forest/90 leading-relaxed">
+                        Chọn một điểm sự kiện bên dưới hoặc nhấn trực tiếp vào ghim số trên bản đồ để theo dõi chi tiết diễn biến, sơ đồ tác chiến và mũi tên quân sự.
+                    </p>
+                    <div class="space-y-1.5">
+                        ${filtered.map(ev => `
+                            <button type="button" onclick="selectEventBySTT(${ev.stt}, true)" class="w-full text-left p-2.5 rounded-lg bg-cream hover:bg-gold/25 border border-gold/40 transition flex items-start gap-2.5">
+                                <span class="w-6 h-6 rounded-full shrink-0 text-xs font-bold flex items-center justify-center text-cream ${ev.isMemorial ? 'bg-brick' : 'bg-forest'}">${ev.stt}</span>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold text-forest leading-snug">${ev.title}</div>
+                                    <div class="text-[11px] text-forest/70 font-mono">${ev.date} • ${ev.frontName}</div>
+                                </div>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>`;
+        }
+
+        function updateFrontFilterButtons() {
+            const ids = ['all', 'southwest', 'north', 'sea'];
+            ids.forEach(id => {
+                const btn = document.getElementById('filter-' + id);
+                if (!btn) return;
+                if (id === currentFrontFilter) {
+                    btn.className = "front-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-forest text-cream shadow";
+                } else {
+                    btn.className = "front-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-forest border border-forest/30 hover:border-forest transition";
+                }
+            });
+        }
+
+        function setFrontFilter(front) {
+            currentFrontFilter = front;
+            updateFrontFilterButtons();
+            if (!isVietnamZoomMode) {
+                focusVietnamBattleMode(null);
+            }
+            const filtered = getFilteredEvents();
+            if (currentSelectedSTT && !filtered.some(e => e.stt === currentSelectedSTT)) {
+                currentSelectedSTT = filtered.length ? filtered[0].stt : null;
+                if (currentSelectedSTT) {
+                    selectEventBySTT(currentSelectedSTT, true);
+                    return;
+                }
+            }
+            rebuildMapOverlays();
+            renderSTTQuickBar();
+        }
+
+        function updateYearLabel() {
+            const lbl = document.getElementById('year-label');
+            if (!lbl) return;
+            lbl.innerText = currentMaxYear >= 2012
+                ? "1975 – 2012 (Tất cả)"
+                : `1975 – ${currentMaxYear}`;
+        }
+
+        function onYearSliderChange(val) {
+            currentMaxYear = parseInt(val, 10) || 2012;
+            updateYearLabel();
+            if (!isVietnamZoomMode) {
+                focusVietnamBattleMode(null);
+            }
+            const filtered = getFilteredEvents();
+            if (currentSelectedSTT && !filtered.some(e => e.stt === currentSelectedSTT)) {
+                currentSelectedSTT = filtered.length ? filtered[filtered.length - 1].stt : null;
+                if (currentSelectedSTT) {
+                    selectEventBySTT(currentSelectedSTT, true);
+                    return;
+                }
+            }
+            rebuildMapOverlays();
+            renderSTTQuickBar();
+        }
+
+        function resetYearSlider() {
+            currentMaxYear = 2012;
+            const slider = document.getElementById('year-slider');
+            if (slider) slider.value = 2012;
+            updateYearLabel();
+            rebuildMapOverlays();
+            renderSTTQuickBar();
+        }
+
+        function toggleSimulation() {
+            if (simTimer) {
+                stopSimulation();
+                return;
+            }
+            currentFrontFilter = 'all';
+            currentMaxYear = 2012;
+            const slider = document.getElementById('year-slider');
+            if (slider) slider.value = 2012;
+            updateFrontFilterButtons();
+            updateYearLabel();
+
+            let nextSTT = currentSelectedSTT ? currentSelectedSTT : 1;
+            selectEventBySTT(nextSTT, true);
+
+            const simBtn = document.getElementById('sim-btn');
+            simBtn.innerHTML = '⏸ Tạm dừng Mô Phỏng';
+            simBtn.classList.remove('bg-brick');
+            simBtn.classList.add('bg-gold', 'text-darkgreen');
+
+            simTimer = setInterval(() => {
+                nextSTT = (currentSelectedSTT || 0) + 1;
+                if (nextSTT > EVENTS_DATA.length) {
+                    stopSimulation();
+                    document.getElementById('sim-indicator').innerText = 'Hoàn tất 14/14';
+                    return;
+                }
+                selectEventBySTT(nextSTT, true);
+            }, 4200);
+        }
+
+        function stepSimulation(delta) {
+            stopSimulation();
+            const list = getFilteredEvents();
+            if (!list.length) return;
+            const idx = list.findIndex(e => e.stt === currentSelectedSTT);
+            let nextIdx;
+            if (idx === -1) {
+                nextIdx = delta >= 0 ? 0 : list.length - 1;
+            } else {
+                nextIdx = (idx + delta + list.length) % list.length;
+            }
+            selectEventBySTT(list[nextIdx].stt, true);
+        }
+
+        function stopSimulation() {
+            if (simTimer) {
+                clearInterval(simTimer);
+                simTimer = null;
+            }
+            const simBtn = document.getElementById('sim-btn');
+            if (simBtn) {
+                simBtn.innerHTML = '▶ Chạy Mô Phỏng Tuyến Tính (STT 1→14)';
+                simBtn.classList.remove('bg-gold', 'text-darkgreen');
+                simBtn.classList.add('bg-brick');
+            }
+            const ind = document.getElementById('sim-indicator');
+            if (ind && !currentSelectedSTT) ind.innerText = 'Sẵn sàng';
+        }
+
+        /* 8. TIMELINE PHÁP LÝ BIỂN ĐÔNG (1977 - 2012) */
+        function selectLegalMilestone(index) {
+            const m = LEGAL_MILESTONES[index];
+            if (!m) return;
+            LEGAL_MILESTONES.forEach((_, i) => {
+                const btn = document.getElementById('legal-btn-' + i);
+                if (!btn) return;
+                const isColSpan = i === 4 ? ' col-span-2 sm:col-span-1' : '';
+                if (i === index) {
+                    btn.className = "legal-tab p-3.5 md:p-4 rounded-xl border-2 border-forest bg-forest text-cream text-left transition shadow" + isColSpan;
+                    const tag = btn.querySelector('.font-mono');
+                    if (tag) { tag.classList.remove('text-brick'); tag.classList.add('text-gold'); }
+                } else {
+                    btn.className = "legal-tab p-3.5 md:p-4 rounded-xl border-2 border-gold/40 bg-lightcream text-forest text-left hover:border-forest transition" + isColSpan;
+                    const tag = btn.querySelector('.font-mono');
+                    if (tag) { tag.classList.remove('text-gold'); tag.classList.add('text-brick'); }
+                }
+            });
+
+            document.getElementById('legal-detail-card').innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span class="px-3 py-1 rounded-full bg-forest text-gold text-xs font-bold uppercase">Mốc pháp lý 0${index + 1}</span>
+                    <span class="text-sm font-mono font-bold text-brick">${m.date}</span>
+                </div>
+                <h3 class="font-serif font-bold text-xl md:text-2xl text-forest mb-3">${m.title}</h3>
+                <p class="text-sm md:text-base text-forest/95 leading-relaxed mb-4">${m.content}</p>
+                <div class="p-3.5 rounded-lg bg-cream border-l-4 border-gold text-xs md:text-sm text-forest/90 leading-relaxed">
+                    <strong>Ý nghĩa pháp lý:</strong> ${m.note}
+                </div>`;
+        }
+
+        /* 9. KÉO THẢ (PAN) & CUỘN CHUỘT (ZOOM) BẢN ĐỒ */
+        function initMapInteractions() {
+            let isDragging = false;
+            let startX = 0, startY = 0;
+            let startVB = null;
+
+            mapStage.addEventListener('pointerdown', (e) => {
+                if (e.target.closest('button')) return;
+                isDragging = true;
+                didDragMove = false;
+                startX = e.clientX;
+                startY = e.clientY;
+                startVB = { ...viewBox };
+                mapStage.classList.add('is-dragging');
+                if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                if (!isDragging || !startVB) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                if (Math.abs(dx) > 4 || Math.abs(dy) > 4) didDragMove = true;
+                const sz = getStageSize();
+                const scaleX = startVB.w / sz.w;
+                const scaleY = startVB.h / sz.h;
+                applyViewBox({
+                    x: startVB.x - dx * scaleX,
+                    y: startVB.y - dy * scaleY,
+                    w: startVB.w,
+                    h: startVB.h
+                });
+            });
+
+            const endDrag = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                mapStage.classList.remove('is-dragging');
+                setTimeout(() => { didDragMove = false; }, 30);
+            };
+            window.addEventListener('pointerup', endDrag);
+            window.addEventListener('pointercancel', endDrag);
+
+            mapStage.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const factor = e.deltaY > 0 ? 1.15 : 0.87;
+                zoomMapBy(factor, e.clientX, e.clientY);
+            }, { passive: false });
+
+            window.addEventListener('resize', () => {
+                fitCurrentMapView(false);
+            });
+        }
+
+        /* 10. HIỆU ỨNG ĐẾM SỐ LIỆU TRỌNG ĐIỂM */
+        function initStatCounters() {
+            const counters = document.querySelectorAll('.stat-counter');
+            counters.forEach(el => {
+                const target = parseInt(el.dataset.target, 10);
+                const fmt = el.dataset.format;
+                if (isNaN(target)) return;
+                const duration = 900;
+                const t0 = performance.now();
+                function step(now) {
+                    const p = Math.min(1, (now - t0) / duration);
+                    const eased = 1 - Math.pow(1 - p, 3);
+                    const val = Math.round(target * eased);
+                    el.textContent = fmt === 'dot' ? val.toLocaleString('vi-VN') : String(val);
+                    if (p < 1) requestAnimationFrame(step);
+                }
+                requestAnimationFrame(step);
+            });
+        }
+
+        /* KHỞI TẠO TOÀN BỘ ỨNG DỤNG */
+        document.addEventListener('DOMContentLoaded', () => {
+            initStaticVectorMap();
+            initMapInteractions();
+            setASEANPoliticalMode(false);
+            selectLegalMilestone(0);
+            initStatCounters();
+        });
+    </script>
+</body>
+</html>
